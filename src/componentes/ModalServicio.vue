@@ -1,16 +1,21 @@
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import ModalFormulario from './ModalFormulario.vue';
-import { crear } from '../servicios/servicioServicios.js';
+import { actualizar, crear } from '../servicios/servicioServicios.js';
 
 const props = defineProps({
   open: {
     type: Boolean,
     default: false,
   },
+  /** Servicio a editar. Si falta, el modal crea uno nuevo. */
+  servicio: {
+    type: Object,
+    default: null,
+  },
 });
 
-const emit = defineEmits(['close', 'creado']);
+const emit = defineEmits(['close', 'creado', 'actualizado']);
 
 const MAX_IMAGEN = 10 * 1024 * 1024;
 const LADO_MAXIMO = 1600;
@@ -22,6 +27,7 @@ const duracion = ref('');
 const inputImagen = ref(null);
 const archivoImagen = ref(null);
 const vistaPrevia = ref('');
+const quitarImagen = ref(false);
 const errorNombre = ref('');
 const errorPrecio = ref('');
 const errorDuracion = ref('');
@@ -30,12 +36,18 @@ const mensajeError = ref('');
 const cargando = ref(false);
 const procesandoImagen = ref(false);
 
+const modoEdicion = computed(() => Boolean(props.servicio?.id));
+const imagenActual = computed(() => (modoEdicion.value ? props.servicio?.imagenUrl || '' : ''));
+const titulo = computed(() => (modoEdicion.value ? 'Editar servicio' : 'Crear servicio'));
+const etiquetaGuardar = computed(() => (modoEdicion.value ? 'Guardar cambios' : 'Crear servicio'));
+
 function limpiarImagen() {
   if (vistaPrevia.value) {
     URL.revokeObjectURL(vistaPrevia.value);
   }
   vistaPrevia.value = '';
   archivoImagen.value = null;
+  quitarImagen.value = false;
   errorImagen.value = '';
   procesandoImagen.value = false;
 
@@ -56,10 +68,24 @@ function limpiar() {
   limpiarImagen();
 }
 
+function precargar() {
+  limpiar();
+
+  if (!modoEdicion.value) {
+    return;
+  }
+
+  const servicio = props.servicio;
+  nombre.value = servicio.nombre || '';
+  descripcion.value = servicio.descripcion || '';
+  precio.value = servicio.precio != null ? String(servicio.precio) : '';
+  duracion.value = servicio.duracionMinutos != null ? String(servicio.duracionMinutos) : '';
+}
+
 watch(
   () => props.open,
   (abierto) => {
-    if (abierto) limpiar();
+    if (abierto) precargar();
   }
 );
 
@@ -132,6 +158,14 @@ async function alSeleccionarImagen(evento) {
   }
 }
 
+function alternarQuitarImagen(evento) {
+  quitarImagen.value = Boolean(evento.target.checked);
+  if (quitarImagen.value) {
+    limpiarImagen();
+    quitarImagen.value = true;
+  }
+}
+
 function validar() {
   errorNombre.value = '';
   errorPrecio.value = '';
@@ -190,52 +224,78 @@ function validar() {
   return true;
 }
 
+function mensajeDeError(codigo, mensaje) {
+  if (codigo === 'DUPLICATE') {
+    errorNombre.value = mensaje || 'Ya existe un servicio con ese nombre.';
+    document.getElementById('servicio-nombre')?.focus();
+    return;
+  }
+  if (codigo === 'FORBIDDEN') {
+    mensajeError.value = 'No tienes permisos para modificar servicios.';
+    return;
+  }
+  if (codigo === 'UNAUTHORIZED') {
+    mensajeError.value = 'Inicia sesión para continuar.';
+    return;
+  }
+  if (codigo === 'FILE_TOO_LARGE') {
+    errorImagen.value = mensaje || 'La imagen supera el tamaño permitido.';
+    return;
+  }
+  if (codigo === 'INVALID_IMAGE') {
+    errorImagen.value = mensaje || 'La imagen no es válida.';
+    return;
+  }
+  if (codigo === 'NOT_FOUND') {
+    mensajeError.value = mensaje || 'El servicio ya no existe.';
+    return;
+  }
+  if (codigo === 'VALIDATION_ERROR') {
+    mensajeError.value = mensaje || 'Revisa los datos del formulario.';
+    return;
+  }
+
+  mensajeError.value = mensaje || 'No se pudo guardar el servicio. Inténtalo de nuevo.';
+}
+
 async function guardar() {
   if (!validar()) return;
 
   const nombreLimpio = nombre.value.trim().replace(/\s+/g, ' ');
   const precioNumero = Number(String(precio.value).trim().replace(',', '.'));
   const duracionNumero = Number(String(duracion.value).trim());
+  const descripcionLimpia = descripcion.value.trim();
+
+  const datos = {
+    nombre: nombreLimpio,
+    precio: precioNumero,
+    duracionMinutos: duracionNumero,
+  };
+
+  if (descripcionLimpia) {
+    datos.descripcion = descripcionLimpia;
+  }
 
   cargando.value = true;
 
   try {
-    const descripcionLimpia = descripcion.value.trim();
-    const datos = {
-      nombre: nombreLimpio,
-      precio: precioNumero,
-      duracionMinutos: duracionNumero,
-    };
-
-    if (descripcionLimpia) {
-      datos.descripcion = descripcionLimpia;
+    if (modoEdicion.value) {
+      const guardado = await actualizar(
+        props.servicio.id,
+        datos,
+        archivoImagen.value,
+        quitarImagen.value && !archivoImagen.value
+      );
+      emit('actualizado', guardado);
+    } else {
+      const servicio = await crear(datos, archivoImagen.value);
+      emit('creado', servicio);
     }
 
-    const servicio = await crear(datos, archivoImagen.value);
-
-    emit('creado', servicio);
     limpiar();
     emit('close');
   } catch (excepcion) {
-    const codigo = excepcion?.response?.data?.error;
-    const mensaje = excepcion?.response?.data?.message;
-
-    if (codigo === 'DUPLICATE') {
-      errorNombre.value = mensaje || 'Ya existe un servicio con ese nombre.';
-      document.getElementById('servicio-nombre')?.focus();
-    } else if (codigo === 'FORBIDDEN') {
-      mensajeError.value = 'No tienes permisos para crear servicios.';
-    } else if (codigo === 'UNAUTHORIZED') {
-      mensajeError.value = 'Inicia sesión para continuar.';
-    } else if (codigo === 'FILE_TOO_LARGE') {
-      errorImagen.value = mensaje || 'La imagen supera el tamaño permitido.';
-    } else if (codigo === 'INVALID_IMAGE') {
-      errorImagen.value = mensaje || 'La imagen no es válida.';
-    } else if (codigo === 'VALIDATION_ERROR') {
-      mensajeError.value = mensaje || 'Revisa los datos del formulario.';
-    } else {
-      mensajeError.value = mensaje || 'No se pudo crear el servicio. Inténtalo de nuevo.';
-    }
+    mensajeDeError(excepcion?.response?.data?.error, excepcion?.response?.data?.message);
   } finally {
     cargando.value = false;
   }
@@ -245,8 +305,8 @@ async function guardar() {
 <template>
   <ModalFormulario
     :open="open"
-    title="Crear servicio"
-    submit-label="Crear servicio"
+    :title="titulo"
+    :submit-label="etiquetaGuardar"
     :loading="cargando || procesandoImagen"
     :error="mensajeError"
     @close="cerrar"
@@ -282,6 +342,19 @@ async function guardar() {
 
     <div class="field">
       <label class="field__label" for="servicio-imagen">Imagen (opcional)</label>
+
+      <div v-if="modoEdicion && imagenActual && !archivoImagen" class="image-current">
+        <img :src="imagenActual" alt="Imagen actual del servicio" />
+        <label class="image-current__quitar">
+          <input
+            type="checkbox"
+            :checked="quitarImagen"
+            @change="alternarQuitarImagen"
+          />
+          Eliminar la imagen actual
+        </label>
+      </div>
+
       <input
         id="servicio-imagen"
         ref="inputImagen"
@@ -354,11 +427,30 @@ async function guardar() {
   margin-top: var(--space-2);
 }
 
-.image-preview img {
+.image-preview img,
+.image-current img {
   width: 100%;
   max-height: 220px;
   border: var(--borde-suave);
   border-radius: var(--radio-sm);
   object-fit: cover;
+}
+
+.image-current {
+  margin-bottom: var(--space-2);
+}
+
+.image-current__quitar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 14px;
+  color: var(--color-texto-suave);
+}
+
+.image-current__quitar input {
+  width: 18px;
+  height: 18px;
 }
 </style>
