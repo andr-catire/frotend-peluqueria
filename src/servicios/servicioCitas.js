@@ -26,10 +26,24 @@ export async function obtenerMisCitas() {
   return Array.isArray(data) ? data : [];
 }
 
+/** Obtiene las citas de un día para administradores o estilistas. */
+export async function obtenerCitasDelDia(fecha, estilistaId = null) {
+  const params = { fecha };
+  if (estilistaId) params.estilistaId = estilistaId;
+  const { data } = await api.get('/citas/del-dia', { params });
+  return Array.isArray(data) ? data : [];
+}
+
 /** Obtiene la agenda semanal para administradores o estilistas. */
 export async function obtenerAgendaSemanal(fechaInicio, fechaFin, estilistaId = null) {
   const params = { fechaInicio, fechaFin };
   if (estilistaId) params.estilistaId = estilistaId;
   const { data } = await api.get('/citas/agenda-semanal', { params });
   return Array.isArray(data) ? data : [];
+}
+
+/** Reprograma una cita: nueva fecha, hora de inicio y estilista. Solo ADMIN y PERSONAL. */
+export async function modificarCita(citaId, datos) {
+  const { data } = await api.put(`/citas/${citaId}`, datos);
+  return data;
 }
