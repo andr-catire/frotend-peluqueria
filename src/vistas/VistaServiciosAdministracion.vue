@@ -5,7 +5,8 @@ import TarjetaCifra from '../componentes/TarjetaCifra.vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import ModalServicio from '../componentes/ModalServicio.vue';
-import { listar } from '../servicios/servicioServicios.js';
+import DialogoConfirmacion from '../componentes/DialogoConfirmacion.vue';
+import { eliminar as eliminarServicio, listar } from '../servicios/servicioServicios.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
 
 const config = useAlmacenConfiguracion();
@@ -15,7 +16,11 @@ const cargando = ref(true);
 const error = ref('');
 const busqueda = ref('');
 const modalAbierto = ref(false);
+const servicioEnEdicion = ref(null);
 const mensajeExito = ref('');
+const errorAccion = ref('');
+const servicioAEliminar = ref(null);
+const eliminando = ref(false);
 
 const hayBusqueda = computed(() => busqueda.value.trim().length > 0);
 
@@ -78,7 +83,49 @@ async function cargarServicios() {
 
 function abrirModal() {
   mensajeExito.value = '';
+  errorAccion.value = '';
+  servicioEnEdicion.value = null;
   modalAbierto.value = true;
+}
+
+function editarServicio(servicio) {
+  mensajeExito.value = '';
+  errorAccion.value = '';
+  servicioEnEdicion.value = servicio;
+  modalAbierto.value = true;
+}
+
+function pedirEliminar(servicio) {
+  mensajeExito.value = '';
+  errorAccion.value = '';
+  servicioAEliminar.value = servicio;
+}
+
+function cancelarEliminar() {
+  if (eliminando.value) return;
+  servicioAEliminar.value = null;
+}
+
+async function confirmarEliminar() {
+  if (!servicioAEliminar.value) return;
+
+  eliminando.value = true;
+  errorAccion.value = '';
+
+  try {
+    await eliminarServicio(servicioAEliminar.value.id);
+    servicios.value = servicios.value.filter(
+      (existente) => existente.id !== servicioAEliminar.value.id
+    );
+    mensajeExito.value = 'Servicio eliminado correctamente.';
+    servicioAEliminar.value = null;
+  } catch (excepcion) {
+    errorAccion.value =
+      excepcion?.response?.data?.message || 'No se pudo eliminar el servicio.';
+    servicioAEliminar.value = null;
+  } finally {
+    eliminando.value = false;
+  }
 }
 
 function alCrear(servicio) {
@@ -86,6 +133,16 @@ function alCrear(servicio) {
   mensajeExito.value = 'Servicio creado correctamente.';
   servicios.value = servicios.value.filter((existente) => existente.id !== servicio.id);
   servicios.value.push(servicio);
+  ordenar();
+}
+
+function alActualizar(servicio) {
+  modalAbierto.value = false;
+  servicioEnEdicion.value = null;
+  mensajeExito.value = 'Servicio actualizado correctamente.';
+  servicios.value = servicios.value.map(
+    (existente) => (existente.id === servicio.id ? servicio : existente)
+  );
   ordenar();
 }
 
@@ -129,6 +186,9 @@ onMounted(cargarServicios);
       </div>
 
       <p v-if="mensajeExito" class="success-message" role="status">{{ mensajeExito }}</p>
+      <div v-if="errorAccion" class="error-panel" role="alert">
+        <p>{{ errorAccion }}</p>
+      </div>
 
       <div v-if="error" class="error-panel" role="alert">
         <p>{{ error }}</p>
@@ -147,12 +207,29 @@ onMounted(cargarServicios);
       </div>
 
       <div v-else-if="serviciosFiltrados.length" class="services-grid">
-        <TarjetaServicio
+        <div
           v-for="servicio in serviciosFiltrados"
           :key="servicio.id"
-          :servicio="servicio"
-          :precio="formatearPrecio(servicio.precio)"
-        />
+          class="servicio-admin"
+        >
+          <TarjetaServicio :servicio="servicio" :precio="formatearPrecio(servicio.precio)" />
+          <div class="servicio-admin__acciones">
+            <button
+              class="btn btn--ghost btn--small"
+              type="button"
+              @click="editarServicio(servicio)"
+            >
+              Editar
+            </button>
+            <button
+              class="btn btn--ghost btn--small"
+              type="button"
+              @click="pedirEliminar(servicio)"
+            >
+              Eliminar
+            </button>
+          </div>
+        </div>
       </div>
 
       <EstadoVacio
@@ -174,8 +251,22 @@ onMounted(cargarServicios);
 
     <ModalServicio
       :open="modalAbierto"
+      :servicio="servicioEnEdicion"
       @close="modalAbierto = false"
       @creado="alCrear"
+      @actualizado="alActualizar"
+    />
+
+    <DialogoConfirmacion
+      :open="Boolean(servicioAEliminar)"
+      title="Eliminar servicio"
+      :message="servicioAEliminar
+        ? `¿Eliminar definitivamente «${servicioAEliminar.nombre}»? Esta acción no se puede deshacer.`
+        : ''"
+      confirm-label="Eliminar"
+      :loading="eliminando"
+      @confirm="confirmarEliminar"
+      @cancel="cancelarEliminar"
     />
   </div>
 </template>
@@ -196,6 +287,18 @@ onMounted(cargarServicios);
 
 .toolbar__search {
   width: min(100%, 360px);
+}
+
+.servicio-admin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.servicio-admin__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .success-message {
