@@ -182,6 +182,7 @@ function enviar() {
   z-index: 100;
   display: grid;
   overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: var(--space-4);
   background: color-mix(in srgb, var(--color-marino) 45%, transparent);
