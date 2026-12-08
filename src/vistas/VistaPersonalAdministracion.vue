@@ -4,21 +4,40 @@ import EncabezadoPagina from '../componentes/EncabezadoPagina.vue';
 import TarjetaCifra from '../componentes/TarjetaCifra.vue';
 import TablaDatos from '../componentes/TablaDatos.vue';
 import ModalEstilista from '../componentes/ModalEstilista.vue';
-import { listar } from '../servicios/servicioPersonal.js';
+import ModalFormulario from '../componentes/ModalFormulario.vue';
+import {
+  eliminar as eliminarEmpleado,
+  listar,
+  obtenerImpactoEliminacion,
+} from '../servicios/servicioPersonal.js';
 
 const empleados = ref([]);
 const cargando = ref(true);
 const error = ref('');
 const modalAbierto = ref(false);
 const mensajeExito = ref('');
+const avisoServicios = ref('');
+const errorAccion = ref('');
+
+const empleadoAEliminar = ref(null);
+const cargandoImpacto = ref(false);
+const impactoEliminacion = ref(null);
+const errorImpacto = ref('');
+const eliminando = ref(false);
 
 const columnas = [
   { key: 'nombre', label: 'Nombre' },
   { key: 'email', label: 'Correo' },
   { key: 'servicios', label: 'Servicios' },
+  { key: 'acciones', label: 'Acciones', align: 'right' },
 ];
 
 const estilistasActivos = computed(() => empleados.value.length);
+
+const citasPendientes = computed(() => impactoEliminacion.value?.citasPendientes ?? 0);
+const serviciosSinEstilistas = computed(
+  () => impactoEliminacion.value?.serviciosSinEstilistas ?? []
+);
 
 async function cargarEmpleados() {
   cargando.value = true;
@@ -39,16 +58,82 @@ onMounted(cargarEmpleados);
 
 function abrirModal() {
   mensajeExito.value = '';
+  avisoServicios.value = '';
+  errorAccion.value = '';
   modalAbierto.value = true;
 }
 
 function alRegistrar(empleado) {
   modalAbierto.value = false;
   mensajeExito.value = 'Empleado registrado correctamente.';
+  avisoServicios.value = '';
+  errorAccion.value = '';
   empleados.value = empleados.value.filter((actual) => actual.id !== empleado.id);
   empleados.value = [...empleados.value, empleado].sort((a, b) =>
     a.nombre.localeCompare(b.nombre, 'es')
   );
+}
+
+async function pedirEliminar(empleado) {
+  mensajeExito.value = '';
+  avisoServicios.value = '';
+  errorAccion.value = '';
+  errorImpacto.value = '';
+  impactoEliminacion.value = null;
+  empleadoAEliminar.value = empleado;
+  cargandoImpacto.value = true;
+
+  try {
+    impactoEliminacion.value = await obtenerImpactoEliminacion(empleado.id);
+  } catch (excepcion) {
+    errorImpacto.value =
+      excepcion?.response?.data?.message ||
+      'No se pudo verificar si el empleado tiene citas o servicios asociados.';
+  } finally {
+    cargandoImpacto.value = false;
+  }
+}
+
+function cancelarEliminar() {
+  if (eliminando.value) return;
+  empleadoAEliminar.value = null;
+  impactoEliminacion.value = null;
+  errorImpacto.value = '';
+}
+
+async function confirmarEliminar() {
+  if (!empleadoAEliminar.value || cargandoImpacto.value) return;
+
+  eliminando.value = true;
+  errorImpacto.value = '';
+  errorAccion.value = '';
+
+  try {
+    const resultado = await eliminarEmpleado(empleadoAEliminar.value.id);
+    empleados.value = empleados.value.filter(
+      (actual) => actual.id !== empleadoAEliminar.value.id
+    );
+
+    const citasEliminadas = resultado?.citasEliminadas ?? 0;
+    const nombreEliminado = resultado?.nombre || empleadoAEliminar.value.nombre;
+    mensajeExito.value =
+      citasEliminadas > 0
+        ? `Empleado «${nombreEliminado}» eliminado correctamente junto con ${citasEliminadas} ${citasEliminadas === 1 ? 'cita agendada' : 'citas agendadas'}.`
+        : `Empleado «${nombreEliminado}» eliminado correctamente.`;
+
+    const vacios = resultado?.serviciosSinEstilistas ?? [];
+    if (vacios.length) {
+      avisoServicios.value = `Aviso: Los siguientes servicios quedaron sin estilistas que los ofrezcan y siguen activos con normalidad: ${vacios.join(', ')}.`;
+    }
+
+    empleadoAEliminar.value = null;
+    impactoEliminacion.value = null;
+  } catch (excepcion) {
+    errorImpacto.value =
+      excepcion?.response?.data?.message || 'No se pudo eliminar el empleado.';
+  } finally {
+    eliminando.value = false;
+  }
 }
 
 function serviciosDe(empleado) {
@@ -71,7 +156,11 @@ function serviciosDe(empleado) {
 
     <div class="container page">
       <div class="toolbar">
-        <p v-if="mensajeExito" class="success-message" role="status">{{ mensajeExito }}</p>
+        <div class="toolbar__messages">
+          <p v-if="mensajeExito" class="success-message" role="status">{{ mensajeExito }}</p>
+          <p v-if="avisoServicios" class="notice-message" role="status">{{ avisoServicios }}</p>
+          <p v-if="errorAccion" class="error-message" role="alert">{{ errorAccion }}</p>
+        </div>
         <button class="btn btn--primary" type="button" @click="abrirModal">
           Registrar empleado
         </button>
@@ -89,6 +178,15 @@ function serviciosDe(empleado) {
         @retry="cargarEmpleados"
       >
         <template #cell-servicios="{ row }">{{ serviciosDe(row) }}</template>
+        <template #cell-acciones="{ row }">
+          <button
+            class="btn btn--ghost btn--small"
+            type="button"
+            @click="pedirEliminar(row)"
+          >
+            Eliminar
+          </button>
+        </template>
         <template #empty-action>
           <button class="btn btn--ghost" type="button" @click="abrirModal">
             Registrar empleado
@@ -102,6 +200,57 @@ function serviciosDe(empleado) {
       @close="modalAbierto = false"
       @creado="alRegistrar"
     />
+
+    <ModalFormulario
+      :open="Boolean(empleadoAEliminar)"
+      title="Eliminar empleado"
+      submit-label="Eliminar"
+      cancel-label="Cancelar"
+      loading-label="Eliminando..."
+      :loading="eliminando || cargandoImpacto"
+      :error="errorImpacto"
+      size="sm"
+      @close="cancelarEliminar"
+      @submit="confirmarEliminar"
+    >
+      <div class="delete-confirm">
+        <p class="delete-confirm__lead">
+          ¿Estás seguro de que deseas eliminar definitivamente a
+          <strong>{{ empleadoAEliminar?.nombre }}</strong>? Esta acción eliminará su cuenta
+          completamente de la base de datos y no se puede deshacer.
+        </p>
+
+        <p v-if="cargandoImpacto" class="delete-confirm__loading">
+          Verificando citas agendadas y servicios asociados...
+        </p>
+
+        <template v-else-if="impactoEliminacion">
+          <div v-if="citasPendientes > 0" class="impact-box impact-box--warning" role="alert">
+            <p class="impact-box__title">
+              Tiene {{ citasPendientes }}
+              {{ citasPendientes === 1 ? 'cita agendada pendiente' : 'citas agendadas pendientes' }}
+            </p>
+            <p class="impact-box__text">
+              Si eliminas a este empleado, las citas agendadas que los clientes tenían con él
+              también se eliminarán.
+            </p>
+          </div>
+
+          <div v-if="serviciosSinEstilistas.length" class="impact-box impact-box--info">
+            <p class="impact-box__title">Servicios que quedarán sin estilistas</p>
+            <p class="impact-box__text">
+              Al eliminarlo, se desvinculará de sus servicios y los siguientes quedarán sin
+              empleados que los ofrezcan (permanecerán activos con normalidad):
+            </p>
+            <ul class="impact-box__list">
+              <li v-for="nombreServicio in serviciosSinEstilistas" :key="nombreServicio">
+                {{ nombreServicio }}
+              </li>
+            </ul>
+          </div>
+        </template>
+      </div>
+    </ModalFormulario>
   </div>
 </template>
 
@@ -113,18 +262,99 @@ function serviciosDe(empleado) {
 
 .toolbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-4);
 }
 
-.success-message {
+.toolbar__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.success-message,
+.notice-message,
+.error-message {
   margin: 0;
   padding: var(--space-3) var(--space-4);
-  border: var(--borde-suave);
   border-radius: var(--radio-sm);
+  color: var(--color-marino);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.success-message {
+  border: var(--borde-suave);
   background: var(--color-superficie);
+}
+
+.notice-message {
+  border: 1px solid var(--color-azul);
+  background: var(--color-blanco);
+}
+
+.error-message {
+  border: 2px solid var(--color-marino);
+  background: var(--color-blanco);
+}
+
+.delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.delete-confirm__lead {
+  margin: 0;
+  color: var(--color-marino);
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+}
+
+.delete-confirm__loading {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--text-body);
+}
+
+.impact-box {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radio-sm);
+  border: var(--borde-suave);
+  background: var(--color-superficie);
+}
+
+.impact-box--warning {
+  border-color: var(--color-marino);
+  background: var(--color-superficie-fuerte);
+}
+
+.impact-box--info {
+  border-color: var(--color-azul);
+  background: var(--color-superficie);
+}
+
+.impact-box__title {
+  margin: 0 0 var(--space-1);
+  color: var(--color-marino);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+
+.impact-box__text {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.impact-box__list {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
   color: var(--color-marino);
   font-size: var(--text-body);
   font-weight: var(--weight-medium);

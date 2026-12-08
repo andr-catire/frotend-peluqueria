@@ -38,6 +38,7 @@ const items = computed(() => {
     { name: 'admin-personal', label: 'Personal', icon: 'material-symbols-light:group' },
     { name: 'admin-asistencia', label: 'Asistencia', icon: 'material-symbols-light:schedule' },
     { name: 'admin-agenda', label: 'Agenda semanal', icon: 'material-symbols-light:calendar-month' },
+    { name: 'admin-produccion', label: 'Productividad', icon: 'material-symbols-light:monitoring' },
   ];
 });
 

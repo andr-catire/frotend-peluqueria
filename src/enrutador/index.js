@@ -13,6 +13,7 @@ import VistaAgendar from '../vistas/VistaAgendar.vue';
 import VistaVisitas from '../vistas/VistaVisitas.vue';
 import VistaAgendaAdministracion from '../vistas/VistaAgendaAdministracion.vue';
 import VistaAsistencia from '../vistas/VistaAsistencia.vue';
+import VistaProduccionAdministracion from '../vistas/VistaProduccionAdministracion.vue';
 
 const routes = [
   {
@@ -102,6 +103,12 @@ const routes = [
     name: 'admin-asistencia',
     component: VistaAsistenciaAdministracion,
     meta: { layout: 'admin', requiresAuth: true, roles: ['ADMIN'], title: 'Asistencia' },
+  },
+  {
+    path: '/admin/produccion',
+    name: 'admin-produccion',
+    component: VistaProduccionAdministracion,
+    meta: { layout: 'admin', requiresAuth: true, roles: ['ADMIN'], title: 'Productividad' },
   },
   {
     path: '/personal/asistencia',
