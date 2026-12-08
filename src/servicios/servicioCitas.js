@@ -47,3 +47,9 @@ export async function modificarCita(citaId, datos) {
   const { data } = await api.put(`/citas/${citaId}`, datos);
   return data;
 }
+
+/** Cancela una cita programada: queda en el historial como cancelada. Solo ADMIN y PERSONAL. */
+export async function cancelarCita(citaId) {
+  const { data } = await api.post(`/citas/${citaId}/cancelar`);
+  return data;
+}

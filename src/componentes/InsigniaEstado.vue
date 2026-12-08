@@ -17,6 +17,11 @@ const estados = {
     clase: 'status--completada',
     icono: 'material-symbols-light:check',
   },
+  NO_ASISTIO: {
+    label: 'No asistió',
+    clase: 'status--no-asistio',
+    icono: 'material-symbols-light:person-off',
+  },
   CANCELADA: {
     label: 'Cancelada',
     clase: 'status--cancelada',
@@ -82,6 +87,11 @@ const config = computed(
 .status--completada {
   border-color: var(--color-borde-suave);
   background: var(--color-superficie-fuerte);
+}
+
+.status--no-asistio {
+  border-color: var(--color-borde-medio);
+  border-style: dotted;
 }
 
 .status--cancelada {

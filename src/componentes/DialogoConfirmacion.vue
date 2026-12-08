@@ -26,6 +26,10 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  error: {
+    type: String,
+    default: '',
+  },
 });
 
 defineEmits(['confirm', 'cancel']);
@@ -39,6 +43,7 @@ defineEmits(['confirm', 'cancel']);
     :cancel-label="cancelLabel"
     loading-label="Procesando..."
     :loading="loading"
+    :error="error"
     size="sm"
     @close="$emit('cancel')"
     @submit="$emit('confirm')"

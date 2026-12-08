@@ -4,9 +4,14 @@ import { Icon } from '@iconify/vue';
 import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
 import { fechaIso, formatearPrecio, hoyEnCaracas } from '../recursos/formato.js';
-import { obtenerAgendaSemanal, obtenerCitasDelDia } from '../servicios/servicioCitas.js';
+import {
+  cancelarCita,
+  obtenerAgendaSemanal,
+  obtenerCitasDelDia,
+} from '../servicios/servicioCitas.js';
 import { listar as listarPersonal } from '../servicios/servicioPersonal.js';
 import ControlSegmentado from '../componentes/ControlSegmentado.vue';
+import DialogoConfirmacion from '../componentes/DialogoConfirmacion.vue';
 import EncabezadoPagina from '../componentes/EncabezadoPagina.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import InsigniaEstado from '../componentes/InsigniaEstado.vue';
@@ -35,6 +40,20 @@ const diaSeleccionadoIso = ref('');
 
 // Cita que se está reprogramando en el modal de modificación
 const citaAEditar = ref(null);
+
+// Cita que se está por cancelar (se confirma en un diálogo aparte)
+const citaACancelar = ref(null);
+const cancelando = ref(false);
+const errorCancelar = ref('');
+
+const mensajeCancelar = computed(() => {
+  const cita = citaACancelar.value;
+  if (!cita) return '';
+
+  const cliente = cita.clienteNombre || 'este cliente';
+  const hora = (cita.horaInicio || '').substring(0, 5);
+  return `¿Cancelar la cita de ${cliente} a las ${hora}? El horario volverá a estar libre.`;
+});
 
 // Horas de la grilla (de 8:00 AM a 7:00 PM)
 const horasGrilla = [
@@ -326,6 +345,7 @@ const ESTADOS_CITA = {
   PENDIENTE: { etiqueta: 'Pendiente', icono: 'material-symbols-light:radio-button-unchecked' },
   CONFIRMADA: { etiqueta: 'Confirmada', icono: 'material-symbols-light:radio-button-checked' },
   COMPLETADA: { etiqueta: 'Completada', icono: 'material-symbols-light:check-circle' },
+  NO_ASISTIO: { etiqueta: 'No asistió', icono: 'material-symbols-light:person-off' },
   CANCELADA: { etiqueta: 'Cancelada', icono: 'material-symbols-light:cancel' },
 };
 
@@ -396,6 +416,36 @@ function textoHora(cita) {
 async function alModificarCita() {
   citaAEditar.value = null;
   await cargarAgenda();
+}
+
+function pedirCancelar(cita) {
+  errorCancelar.value = '';
+  citaAEditar.value = null;
+  citaACancelar.value = cita;
+}
+
+function cerrarCancelar() {
+  if (cancelando.value) return;
+  citaACancelar.value = null;
+  errorCancelar.value = '';
+}
+
+async function confirmarCancelar() {
+  if (!citaACancelar.value || cancelando.value) return;
+
+  cancelando.value = true;
+  errorCancelar.value = '';
+
+  try {
+    await cancelarCita(citaACancelar.value.id);
+    citaACancelar.value = null;
+    await cargarAgenda();
+  } catch (excepcion) {
+    errorCancelar.value =
+      excepcion?.response?.data?.message || 'No se pudo cancelar la cita. Inténtalo de nuevo.';
+  } finally {
+    cancelando.value = false;
+  }
 }
 
 function cambiarVista(nueva) {
@@ -743,6 +793,19 @@ onMounted(async () => {
       :bloquear-estilista="esPersonal"
       @close="citaAEditar = null"
       @modificada="alModificarCita"
+      @cancelar="pedirCancelar"
+    />
+
+    <DialogoConfirmacion
+      :open="Boolean(citaACancelar)"
+      title="Cancelar cita"
+      :message="mensajeCancelar"
+      confirm-label="Cancelar cita"
+      cancel-label="Volver"
+      :loading="cancelando"
+      :error="errorCancelar"
+      @confirm="confirmarCancelar"
+      @cancel="cerrarCancelar"
     />
   </div>
 </template>

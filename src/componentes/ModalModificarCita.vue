@@ -23,7 +23,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['close', 'modificada']);
+const emit = defineEmits(['close', 'modificada', 'cancelar']);
 
 const MAX_DIAS = 7;
 
@@ -63,6 +63,11 @@ const fechaMinima = computed(() => hoyIso());
 const fechaMaxima = computed(() => sumarDias(hoyIso(), MAX_DIAS));
 
 const horaActualCita = computed(() => (props.cita?.horaInicio || '').substring(0, 5));
+
+/** Solo se pueden cancelar citas que todavía no se han realizado. */
+const puedeCancelar = computed(
+  () => props.cita?.estado === 'PENDIENTE' || props.cita?.estado === 'CONFIRMADA'
+);
 
 const opcionesEstilista = computed(() => {
   if (!props.bloquearEstilista) return estilistas.value;
@@ -206,6 +211,12 @@ function cerrar() {
   emit('close');
 }
 
+/** La confirmación se pide fuera del modal: la vista es la que abre el diálogo. */
+function solicitarCancelar() {
+  if (guardando.value || !props.cita) return;
+  emit('cancelar', props.cita);
+}
+
 function validar() {
   error.value = '';
   errorFecha.value = '';
@@ -301,6 +312,7 @@ async function guardar() {
     :open="open"
     title="Modificar cita"
     submit-label="Guardar cambios"
+    cancel-label="Cerrar"
     loading-label="Guardando..."
     :loading="guardando"
     :error="error"
@@ -386,6 +398,21 @@ async function guardar() {
         No hay horarios libres para ese estilista en esa fecha. Prueba con otro día u otro estilista.
       </p>
     </div>
+
+    <div v-if="puedeCancelar" class="accion-cancelar">
+      <p class="field__help">
+        Si la cita ya no se va a realizar, cancélala. Queda en el historial como cancelada y el
+        horario vuelve a estar libre para otro cliente.
+      </p>
+      <button
+        class="btn btn--ghost btn--small"
+        type="button"
+        :disabled="guardando"
+        @click="solicitarCancelar"
+      >
+        Cancelar cita
+      </button>
+    </div>
   </ModalFormulario>
 </template>
 
@@ -394,5 +421,14 @@ async function guardar() {
   margin: 0;
   color: var(--color-texto-suave);
   font-size: var(--text-body);
+}
+
+.accion-cancelar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  border-top: var(--borde-suave);
+  padding-top: var(--space-4);
 }
 </style>
