@@ -17,7 +17,6 @@ const error = ref('');
 const modalAbierto = ref(false);
 const mensajeExito = ref('');
 const avisoServicios = ref('');
-const errorAccion = ref('');
 
 const empleadoAEliminar = ref(null);
 const cargandoImpacto = ref(false);
@@ -35,6 +34,7 @@ const columnas = [
 const estilistasActivos = computed(() => empleados.value.length);
 
 const citasPendientes = computed(() => impactoEliminacion.value?.citasPendientes ?? 0);
+const citasTotales = computed(() => impactoEliminacion.value?.citasTotales ?? 0);
 const serviciosSinEstilistas = computed(
   () => impactoEliminacion.value?.serviciosSinEstilistas ?? []
 );
@@ -59,7 +59,6 @@ onMounted(cargarEmpleados);
 function abrirModal() {
   mensajeExito.value = '';
   avisoServicios.value = '';
-  errorAccion.value = '';
   modalAbierto.value = true;
 }
 
@@ -67,7 +66,6 @@ function alRegistrar(empleado) {
   modalAbierto.value = false;
   mensajeExito.value = 'Empleado registrado correctamente.';
   avisoServicios.value = '';
-  errorAccion.value = '';
   empleados.value = empleados.value.filter((actual) => actual.id !== empleado.id);
   empleados.value = [...empleados.value, empleado].sort((a, b) =>
     a.nombre.localeCompare(b.nombre, 'es')
@@ -77,7 +75,6 @@ function alRegistrar(empleado) {
 async function pedirEliminar(empleado) {
   mensajeExito.value = '';
   avisoServicios.value = '';
-  errorAccion.value = '';
   errorImpacto.value = '';
   impactoEliminacion.value = null;
   empleadoAEliminar.value = empleado;
@@ -106,7 +103,6 @@ async function confirmarEliminar() {
 
   eliminando.value = true;
   errorImpacto.value = '';
-  errorAccion.value = '';
 
   try {
     const resultado = await eliminarEmpleado(empleadoAEliminar.value.id);
@@ -118,7 +114,7 @@ async function confirmarEliminar() {
     const nombreEliminado = resultado?.nombre || empleadoAEliminar.value.nombre;
     mensajeExito.value =
       citasEliminadas > 0
-        ? `Empleado «${nombreEliminado}» eliminado correctamente junto con ${citasEliminadas} ${citasEliminadas === 1 ? 'cita agendada' : 'citas agendadas'}.`
+        ? `Empleado «${nombreEliminado}» eliminado correctamente junto con ${citasEliminadas} ${citasEliminadas === 1 ? 'cita' : 'citas'} de su historial.`
         : `Empleado «${nombreEliminado}» eliminado correctamente.`;
 
     const vacios = resultado?.serviciosSinEstilistas ?? [];
@@ -159,7 +155,6 @@ function serviciosDe(empleado) {
         <div class="toolbar__messages">
           <p v-if="mensajeExito" class="success-message" role="status">{{ mensajeExito }}</p>
           <p v-if="avisoServicios" class="notice-message" role="status">{{ avisoServicios }}</p>
-          <p v-if="errorAccion" class="error-message" role="alert">{{ errorAccion }}</p>
         </div>
         <button class="btn btn--primary" type="button" @click="abrirModal">
           Registrar empleado
@@ -231,8 +226,18 @@ function serviciosDe(empleado) {
               {{ citasPendientes === 1 ? 'cita agendada pendiente' : 'citas agendadas pendientes' }}
             </p>
             <p class="impact-box__text">
-              Si eliminas a este empleado, las citas agendadas que los clientes tenían con él
-              también se eliminarán.
+              Si eliminas a este empleado, esas citas pendientes también se eliminarán.
+            </p>
+          </div>
+
+          <div v-if="citasTotales > 0" class="impact-box impact-box--warning" role="alert">
+            <p class="impact-box__title">
+              Se borrará todo su historial: {{ citasTotales }}
+              {{ citasTotales === 1 ? 'cita' : 'citas' }} en total
+            </p>
+            <p class="impact-box__text">
+              Incluye las citas ya atendidas y las canceladas. Esta información no se puede
+              recuperar.
             </p>
           </div>
 

@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { Icon } from '@iconify/vue';
 import EncabezadoPagina from '../componentes/EncabezadoPagina.vue';
 import TarjetaCifra from '../componentes/TarjetaCifra.vue';
 import TablaDatos from '../componentes/TablaDatos.vue';
@@ -9,7 +10,7 @@ import {
   obtenerResumen,
   verificarCita,
 } from '../servicios/servicioProduccion.js';
-import { fechaHoyCaracas, fechaIso } from '../recursos/formato.js';
+import { fechaHoyCaracas, fechaIso, formatearPrecio } from '../recursos/formato.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
 
 const config = useAlmacenConfiguracion();
@@ -44,7 +45,6 @@ const errorAccion = ref('');
 const columnasServicios = [
   { key: 'nombreServicio', label: 'Servicio' },
   { key: 'cantidadRealizada', label: 'Veces realizado', align: 'right' },
-  { key: 'citasRealizadas', label: 'Citas realizadas', align: 'right' },
   { key: 'totalGenerado', label: 'Total generado', align: 'right' },
   { key: 'porcentajeParticipacion', label: 'Participación', align: 'right' },
 ];
@@ -78,24 +78,7 @@ const rangoTexto = computed(() => {
 });
 
 function formatearMoneda(valor) {
-  const numero = Number(valor);
-  if (!Number.isFinite(numero)) return '—';
-
-  if (config.moneda) {
-    try {
-      return new Intl.NumberFormat('es-VE', {
-        style: 'currency',
-        currency: config.moneda,
-      }).format(numero);
-    } catch {
-      // Si la moneda configurada no es válida, se formatea como número.
-    }
-  }
-
-  return `$${new Intl.NumberFormat('es-VE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(numero)}`;
+  return formatearPrecio(valor, config.moneda);
 }
 
 function formatearFecha(iso) {
@@ -193,7 +176,9 @@ async function manejarVerificacion(cita, accion) {
     mensajeExito.value =
       accion === 'REALIZADA'
         ? `Cita de ${cita.clienteNombre} (${cita.servicioNombre}) registrada en producción.`
-        : `Cita de ${cita.clienteNombre} marcada como no asistió.`;
+        : accion === 'NO_ASISTIO'
+          ? `Cita de ${cita.clienteNombre} marcada como no asistió.`
+          : `Cita de ${cita.clienteNombre} cancelada.`;
 
     await cargarResumen();
   } catch (excepcion) {
@@ -283,7 +268,7 @@ onMounted(() => {
                 aria-label="Día anterior"
                 @click="moverDia(-1)"
               >
-                ◀
+                <Icon icon="material-symbols-light:chevron-left" aria-hidden="true" />
               </button>
               <input
                 v-model="fechaDia"
@@ -298,7 +283,7 @@ onMounted(() => {
                 aria-label="Día siguiente"
                 @click="moverDia(1)"
               >
-                ▶
+                <Icon icon="material-symbols-light:chevron-right" aria-hidden="true" />
               </button>
             </div>
 
@@ -309,7 +294,7 @@ onMounted(() => {
                 aria-label="Semana anterior"
                 @click="moverSemana(-7)"
               >
-                ◀
+                <Icon icon="material-symbols-light:chevron-left" aria-hidden="true" />
               </button>
               <input
                 v-model="fechaSemana"
@@ -324,7 +309,7 @@ onMounted(() => {
                 aria-label="Semana siguiente"
                 @click="moverSemana(7)"
               >
-                ▶
+                <Icon icon="material-symbols-light:chevron-right" aria-hidden="true" />
               </button>
             </div>
 
@@ -335,7 +320,7 @@ onMounted(() => {
                 aria-label="Mes anterior"
                 @click="moverMes(-1)"
               >
-                ◀
+                <Icon icon="material-symbols-light:chevron-left" aria-hidden="true" />
               </button>
               <input
                 v-model="mesSeleccionado"
@@ -350,7 +335,7 @@ onMounted(() => {
                 aria-label="Mes siguiente"
                 @click="moverMes(1)"
               >
-                ▶
+                <Icon icon="material-symbols-light:chevron-right" aria-hidden="true" />
               </button>
             </div>
 
@@ -366,10 +351,6 @@ onMounted(() => {
           <TarjetaCifra
             :value="resumen?.totalServiciosRealizados ?? 0"
             label="Servicios realizados"
-          />
-          <TarjetaCifra
-            :value="resumen?.totalCitasRealizadas ?? 0"
-            label="Citas realizadas"
           />
         </div>
 
