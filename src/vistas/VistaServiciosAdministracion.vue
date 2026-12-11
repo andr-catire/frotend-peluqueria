@@ -212,23 +212,24 @@ onMounted(cargarServicios);
           :key="servicio.id"
           class="servicio-admin"
         >
-          <TarjetaServicio :servicio="servicio" :precio="formatearPrecio(servicio.precio)" />
-          <div class="servicio-admin__acciones">
-            <button
-              class="btn btn--ghost btn--small"
-              type="button"
-              @click="editarServicio(servicio)"
-            >
-              Editar
-            </button>
-            <button
-              class="btn btn--ghost btn--small"
-              type="button"
-              @click="pedirEliminar(servicio)"
-            >
-              Eliminar
-            </button>
-          </div>
+          <TarjetaServicio :servicio="servicio" :precio="formatearPrecio(servicio.precio)">
+            <template #footer>
+              <button
+                class="btn btn--ghost btn--small"
+                type="button"
+                @click="editarServicio(servicio)"
+              >
+                Editar
+              </button>
+              <button
+                class="btn btn--ghost btn--small"
+                type="button"
+                @click="pedirEliminar(servicio)"
+              >
+                Eliminar
+              </button>
+            </template>
+          </TarjetaServicio>
         </div>
       </div>
 
@@ -290,15 +291,16 @@ onMounted(cargarServicios);
 }
 
 .servicio-admin {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-2);
+  align-self: start;
 }
 
-.servicio-admin__acciones {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
+/* La tarjeta mantiene align-self: start (lo necesita el catálogo público), pero en el panel
+   debe llenar la columna del grid aunque la imagen tenga un ancho intrínseco grande. */
+.servicio-admin :deep(.service-card) {
+  width: 100%;
+  min-width: 0;
 }
 
 .success-message {

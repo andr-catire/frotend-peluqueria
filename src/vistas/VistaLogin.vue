@@ -160,6 +160,11 @@ async function iniciarSesion() {
             </button>
           </form>
 
+          <RouterLink :to="{ name: 'servicios' }" class="btn btn--ghost login-invitado">
+            <Icon icon="material-symbols-light:storefront-outline" aria-hidden="true" />
+            Ver servicios como invitado
+          </RouterLink>
+
           <p class="login-register">
             ¿No tienes cuenta?
             <RouterLink :to="{ name: 'registro' }" class="login-register__link">
@@ -453,6 +458,18 @@ async function iniciarSesion() {
 
 .login-register__link:hover {
   color: var(--color-marino);
+}
+
+/* Acceso de solo lectura al catálogo para invitados */
+.login-invitado {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radio-pill);
+  font-size: 15px;
+}
+
+.login-invitado svg {
+  font-size: 20px;
 }
 
 /* === RESPONSIVE (Tablet y Móvil) === */

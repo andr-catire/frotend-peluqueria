@@ -5,12 +5,14 @@ import { Icon } from '@iconify/vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
+import { useAlmacenAvisos } from '../almacenes/avisos.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
 import { formatearPrecio } from '../recursos/formato.js';
 import { listar } from '../servicios/servicioServicios.js';
 
 const router = useRouter();
 const auth = useAlmacenAutenticacion();
+const avisos = useAlmacenAvisos();
 const config = useAlmacenConfiguracion();
 
 const servicios = ref([]);
@@ -65,7 +67,7 @@ function precioDe(servicio) {
 
 function agendar(servicio) {
   if (!auth.estaAutenticado) {
-    router.push({ name: 'login', query: { redirect: '/agendar' } });
+    avisos.mostrar('Debe iniciar sesión');
     return;
   }
 
