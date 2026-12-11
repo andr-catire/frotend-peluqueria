@@ -136,12 +136,17 @@ function inicialEstilista(nombre) {
         <slot name="actions" />
       </div>
     </div>
+
+    <div v-if="$slots.footer" class="service-card__footer">
+      <slot name="footer" />
+    </div>
   </article>
 </template>
 
 <style scoped>
 .service-card {
   display: flex;
+  min-width: 0;
   min-height: 168px;
   align-self: start;
   flex-direction: column;
@@ -159,7 +164,9 @@ function inicialEstilista(nombre) {
 }
 
 .service-card__image {
+  display: block;
   width: 100%;
+  min-width: 0;
   aspect-ratio: 4 / 3;
   border: var(--borde-suave);
   border-radius: var(--radio-sm);
@@ -337,5 +344,14 @@ function inicialEstilista(nombre) {
   flex-wrap: wrap;
   gap: var(--space-2);
   padding-top: var(--space-2);
+}
+
+.service-card__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--borde-suave);
 }
 </style>
