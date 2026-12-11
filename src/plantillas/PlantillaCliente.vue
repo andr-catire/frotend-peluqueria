@@ -2,12 +2,15 @@
 import { computed } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
+import AvisoFlotante from '../componentes/AvisoFlotante.vue';
 import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
+import { useAlmacenAvisos } from '../almacenes/avisos.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAlmacenAutenticacion();
+const avisos = useAlmacenAvisos();
 const config = useAlmacenConfiguracion();
 
 const navItems = computed(() => {
@@ -52,6 +55,16 @@ function esActiva(name) {
   return route.name === name;
 }
 
+/** Destinos que exigen sesión: un invitado ve el aviso en vez de acabar en el login. */
+const RUTAS_CON_SESION = new Set(['agendar', 'visitas', 'perfil']);
+
+function alPulsarEnlace(evento, item) {
+  if (auth.estaAutenticado || !RUTAS_CON_SESION.has(item.name)) return;
+
+  evento.preventDefault();
+  avisos.mostrar('Debe iniciar sesión');
+}
+
 function cerrarSesion() {
   auth.logout();
   router.push({ name: 'login' });
@@ -75,6 +88,7 @@ function cerrarSesion() {
             class="nav__link"
             :class="{ 'is-active': esActiva(item.name) }"
             :aria-current="esActiva(item.name) ? 'page' : undefined"
+            @click.capture="alPulsarEnlace($event, item)"
           >
             {{ item.label }}
           </RouterLink>
@@ -129,11 +143,18 @@ function cerrarSesion() {
         class="bottom-nav__link"
         :class="{ 'is-active': esActiva(item.name) }"
         :aria-current="esActiva(item.name) ? 'page' : undefined"
+        @click.capture="alPulsarEnlace($event, item)"
       >
         <Icon :icon="item.icon" aria-hidden="true" />
         <span>{{ item.label }}</span>
       </RouterLink>
     </nav>
+
+    <AvisoFlotante :open="avisos.visible" :mensaje="avisos.mensaje" @close="avisos.cerrar()">
+      <RouterLink class="aviso-login" :to="{ name: 'login' }" @click="avisos.cerrar()">
+        Iniciar sesión
+      </RouterLink>
+    </AvisoFlotante>
   </div>
 </template>
 
@@ -348,5 +369,20 @@ function cerrarSesion() {
     color: var(--color-marino);
     font-weight: var(--weight-semibold);
   }
+}
+
+/* Enlace rápido del aviso de invitado */
+.aviso-login {
+  flex: none;
+  color: var(--color-azul);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.aviso-login:hover {
+  color: var(--color-marino);
 }
 </style>
