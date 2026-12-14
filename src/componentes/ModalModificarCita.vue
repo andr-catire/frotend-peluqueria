@@ -21,6 +21,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  /** El cliente reprograma, pero cancelar una cita lo hace el personal del salón. */
+  permitirCancelar: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 const emit = defineEmits(['close', 'modificada', 'cancelar']);
@@ -399,7 +404,7 @@ async function guardar() {
       </p>
     </div>
 
-    <div v-if="puedeCancelar" class="accion-cancelar">
+    <div v-if="puedeCancelar && permitirCancelar" class="accion-cancelar">
       <p class="field__help">
         Si la cita ya no se va a realizar, cancélala. Queda en el historial como cancelada y el
         horario vuelve a estar libre para otro cliente.

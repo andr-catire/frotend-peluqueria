@@ -123,6 +123,20 @@ function cerrarSesion() {
       <slot />
     </main>
 
+    <footer class="cliente-pie">
+      <div class="cliente-pie__inner">
+        <p class="cliente-pie__marca">{{ nombreMarca }}</p>
+        <p v-if="config.horario" class="cliente-pie__dato">
+          <Icon icon="material-symbols-light:schedule" aria-hidden="true" />
+          {{ config.horario }}
+        </p>
+        <p v-if="config.telefono" class="cliente-pie__dato">
+          <Icon icon="material-symbols-light:call" aria-hidden="true" />
+          <a :href="`tel:${config.telefono.replace(/[^+\\d]/g, '')}`">{{ config.telefono }}</a>
+        </p>
+      </div>
+    </footer>
+
     <RouterLink
       v-if="mostrarReservar"
       class="btn btn--primary btn--small reserva-movil"
@@ -284,6 +298,52 @@ function cerrarSesion() {
   min-height: calc(100vh - var(--topbar-h));
 }
 
+.cliente-pie {
+  border-top: var(--borde-suave);
+  background: var(--color-blanco);
+}
+
+.cliente-pie__inner {
+  display: flex;
+  width: min(100% - 32px, var(--page-max));
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-inline: auto;
+  padding-block: var(--space-6);
+}
+
+.cliente-pie__marca {
+  margin-right: auto;
+  color: var(--color-marino);
+  font-family: var(--fuente-titulo);
+  font-size: 20px;
+}
+
+.cliente-pie__dato {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-texto-suave);
+  font-size: var(--text-caption);
+}
+
+.cliente-pie__dato :deep(svg) {
+  width: 18px;
+  height: 18px;
+}
+
+.cliente-pie__dato a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cliente-pie__dato a:hover {
+  color: var(--color-marino);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .bottom-nav {
   display: none;
 }
@@ -311,6 +371,17 @@ function cerrarSesion() {
 
   .cliente-main {
     padding-bottom: 72px;
+  }
+
+  .cliente-pie__inner {
+    width: min(100% - 24px, var(--page-max));
+    align-items: flex-start;
+    flex-direction: column;
+    padding-block: var(--space-6) calc(64px + var(--space-8));
+  }
+
+  .cliente-pie__marca {
+    margin-right: 0;
   }
 
   .user__reservar {

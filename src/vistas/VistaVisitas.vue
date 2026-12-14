@@ -2,720 +2,494 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
-import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
+import EncabezadoPagina from '../componentes/EncabezadoPagina.vue';
+import EstadoVacio from '../componentes/EstadoVacio.vue';
+import InsigniaEstado from '../componentes/InsigniaEstado.vue';
+import ModalModificarCita from '../componentes/ModalModificarCita.vue';
+import TarjetaCifra from '../componentes/TarjetaCifra.vue';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
-import { fechaIso, formatearPrecio, hoyEnCaracas } from '../recursos/formato.js';
+import { fechaHoyCaracas, formatearPrecio } from '../recursos/formato.js';
 import { obtenerMisCitas } from '../servicios/servicioCitas.js';
 
 const router = useRouter();
-const auth = useAlmacenAutenticacion();
 const config = useAlmacenConfiguracion();
 
-const semanaOffset = ref(0);
 const citas = ref([]);
 const cargando = ref(true);
 const error = ref('');
 
-// Día seleccionado para el panel lateral de detalle
-const diaSeleccionadoIso = ref('');
+// Cita que se está reprogramando en el modal
+const citaAEditar = ref(null);
 
-// Horas de la grilla (de 8:00 AM a 7:00 PM)
-const horasGrilla = [
-  { hora: 8, label: '8:00 AM' },
-  { hora: 9, label: '9:00 AM' },
-  { hora: 10, label: '10:00 AM' },
-  { hora: 11, label: '11:00 AM' },
-  { hora: 12, label: '12:00 PM' },
-  { hora: 13, label: '1:00 PM' },
-  { hora: 14, label: '2:00 PM' },
-  { hora: 15, label: '3:00 PM' },
-  { hora: 16, label: '4:00 PM' },
-  { hora: 17, label: '5:00 PM' },
-  { hora: 18, label: '6:00 PM' },
-  { hora: 19, label: '7:00 PM' },
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
 ];
 
-// Cálculo correcto de la semana laboral (Lunes a Sábado)
-function getSemanaLaboral(offset = 0) {
-  const d = hoyEnCaracas();
-  const day = d.getDay(); // 0 es Domingo, 1 es Lunes ... 6 es Sábado
-  const diffToMonday = day === 0 ? 1 : 1 - day;
-
-  const lunes = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMonday + offset * 7);
-  lunes.setHours(0, 0, 0, 0);
-
-  const sabado = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 5);
-  sabado.setHours(23, 59, 59, 999);
-
-  return {
-    inicio: fechaIso(lunes),
-    fin: fechaIso(sabado),
-    lunesDate: lunes,
-    sabadoDate: sabado,
-  };
+function capitalizar(texto) {
+  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : '';
 }
 
-const rangoSemana = computed(() => getSemanaLaboral(semanaOffset.value));
+/** "Jueves 17 de diciembre" a partir de la fecha ISO que devuelve la API. */
+function formatearFecha(iso) {
+  if (!iso) return 'Por confirmar';
 
-const subtituloRango = computed(() => {
-  const l = rangoSemana.value.lunesDate;
-  const s = rangoSemana.value.sabadoDate;
-  const diaIni = String(l.getDate()).padStart(2, '0');
-  const diaFin = String(s.getDate()).padStart(2, '0');
-  const mesNombre = s.toLocaleDateString('es-VE', { month: 'long' });
-  const mesCapitalizado = mesNombre.charAt(0).toUpperCase() + mesNombre.slice(1);
-  const anio = s.getFullYear();
+  const [anio, mes, dia] = iso.split('-').map(Number);
+  const fecha = new Date(anio, mes - 1, dia);
 
-  return `Del ${diaIni} al ${diaFin} de ${mesCapitalizado}, ${anio}`;
-});
+  return capitalizar(
+    fecha.toLocaleDateString('es-VE', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
+  );
+}
 
-// Columnas de los 6 días (Lun a Sáb)
-const columnasDias = computed(() => {
-  const dias = [];
-  const base = new Date(rangoSemana.value.lunesDate);
-  const nombresAbrev = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+function diaCorto(iso) {
+  if (!iso) return '--';
+  return iso.split('-')[2];
+}
 
-  for (let i = 0; i < 6; i++) {
-    const fecha = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-    const diaNum = String(fecha.getDate()).padStart(2, '0');
-    const iso = fechaIso(fecha);
+function mesCorto(iso) {
+  if (!iso) return '';
+  const mes = Number(iso.split('-')[1]);
+  return `${MESES[mes - 1] ?? ''} ${iso.split('-')[0]}`;
+}
 
-    dias.push({
-      iso,
-      abrev: `${nombresAbrev[i]} ${diaNum}`,
-      nombreCompleto: `${nombresAbrev[i]} ${diaNum} ${fecha.toLocaleDateString('es-VE', { month: 'short' }).toUpperCase()}`,
-      fechaNum: diaNum,
-    });
-  }
-  return dias;
-});
+function horaTexto(cita) {
+  const inicio = (cita.horaInicio || '').substring(0, 5);
+  const fin = (cita.horaFin || '').substring(0, 5);
+  return fin ? `${inicio} a ${fin}` : inicio;
+}
+
+function claveOrden(cita) {
+  return `${cita.fecha || ''} ${cita.horaInicio || ''}`;
+}
+
+const hoy = fechaHoyCaracas();
+
+const proximas = computed(() =>
+  citas.value
+    .filter(
+      (cita) =>
+        (cita.estado === 'PENDIENTE' || cita.estado === 'CONFIRMADA') &&
+        (cita.fecha || '') >= hoy
+    )
+    .sort((a, b) => claveOrden(a).localeCompare(claveOrden(b)))
+);
+
+const anteriores = computed(() =>
+  citas.value
+    .filter(
+      (cita) =>
+        !(
+          (cita.estado === 'PENDIENTE' || cita.estado === 'CONFIRMADA') &&
+          (cita.fecha || '') >= hoy
+        )
+    )
+    .sort((a, b) => claveOrden(b).localeCompare(claveOrden(a)))
+);
+
+const atendidas = computed(
+  () => citas.value.filter((cita) => cita.estado === 'COMPLETADA').length
+);
+
+function puedeModificar(cita) {
+  return cita?.estado === 'PENDIENTE' || cita?.estado === 'CONFIRMADA';
+}
 
 async function cargarCitas() {
   cargando.value = true;
   error.value = '';
+
   try {
     const datos = await obtenerMisCitas();
     citas.value = Array.isArray(datos) ? datos : [];
-
-    // Por defecto seleccionar el primer día de la semana o el que ya estaba
-    if (!diaSeleccionadoIso.value || !columnasDias.value.some((d) => d.iso === diaSeleccionadoIso.value)) {
-      diaSeleccionadoIso.value = columnasDias.value[0]?.iso || '';
-    }
-  } catch (e) {
-    error.value = e?.response?.data?.message || 'No se pudieron cargar tus citas.';
+  } catch (excepcion) {
+    error.value = excepcion?.response?.data?.message || 'No se pudieron cargar tus citas.';
   } finally {
     cargando.value = false;
   }
 }
 
-// Estilo y color pastel de cada cita
-const PALETA_COLORES = [
-  { bg: '#fce7f3', border: '#f472b6', text: '#831843', icono: 'material-symbols-light:content-cut' }, // Rosa pastel
-  { bg: '#ffedd5', border: '#fb923c', text: '#7c2d12', icono: 'material-symbols-light:air' }, // Melocotón/Naranja pastel
-  { bg: '#e0f2fe', border: '#38bdf8', text: '#0369a1', icono: 'material-symbols-light:content-cut' }, // Azul pastel
-  { bg: '#f3e8ff', border: '#c084fc', text: '#581c87', icono: 'material-symbols-light:brush' }, // Lila pastel
-  { bg: '#dcfce7', border: '#4ade80', text: '#14532d', icono: 'material-symbols-light:spa' }, // Verde menta pastel
-];
-
-function obtenerEstiloCita(cita) {
-  const index = (cita.id || 0) % PALETA_COLORES.length;
-  return PALETA_COLORES[index];
+function abrirModificar(cita) {
+  citaAEditar.value = cita;
 }
 
-// Citas en la celda de la grilla
-function citasEnSlot(diaIso, horaNum) {
-  return citas.value.filter((c) => {
-    if (c.fecha !== diaIso) return false;
-    const horaInicioNum = parseInt(c.horaInicio.split(':')[0], 10);
-    return horaInicioNum === horaNum;
-  });
+function alModificarCita(citaModificada) {
+  const indice = citas.value.findIndex((cita) => cita.id === citaModificada?.id);
+  if (indice >= 0) citas.value.splice(indice, 1, citaModificada);
+  citaAEditar.value = null;
 }
 
-// Citas del día seleccionado para el panel lateral de detalle
-const citasDelDiaSeleccionado = computed(() => {
-  return citas.value
-    .filter((c) => c.fecha === diaSeleccionadoIso.value)
-    .sort((a, b) => (a.horaInicio || '').localeCompare(b.horaInicio || ''));
-});
-
-const infoDiaSeleccionado = computed(() => {
-  const col = columnasDias.value.find((d) => d.iso === diaSeleccionadoIso.value);
-  return col ? col.nombreCompleto : '';
-});
-
-function seleccionarDia(iso) {
-  diaSeleccionadoIso.value = iso;
-}
-
-function irAHoy() {
-  semanaOffset.value = 0;
+function irAAgendar() {
+  router.push({ name: 'agendar' });
 }
 
 onMounted(cargarCitas);
 </script>
 
 <template>
-  <div class="agenda-cliente-container">
-    <!-- Encabezado estilo Referencia -->
-    <header class="agenda-top-header card">
-      <div class="header-titulos">
-        <h1 class="header-titulo">
-          MI AGENDA DE CITAS - PELUQUERÍA {{ (config.nombre || 'ARMANDEUS').toUpperCase() }}
-        </h1>
-        <p class="header-subtitulo">{{ subtituloRango }}</p>
-      </div>
+  <div class="visitas-vista">
+    <EncabezadoPagina
+      label="Mi cuenta"
+      title="Mis citas"
+      accent="citas"
+      :subtitle="`Consulta y reprograma las citas que tienes en ${config.nombre}.`"
+    >
+      <template #stats>
+        <TarjetaCifra :value="cargando ? '—' : proximas.length" label="Próximas" />
+        <TarjetaCifra :value="cargando ? '—' : atendidas" label="Atendidas" />
+      </template>
+    </EncabezadoPagina>
 
-      <div class="header-acciones">
-        <button
-          class="btn btn--primary btn--sm btn-agendar"
-          type="button"
-          @click="router.push({ name: 'agendar' })"
-        >
-          <Icon icon="material-symbols-light:add-circle" />
-          Agendar nueva cita
+    <div class="container page">
+      <div class="visitas-toolbar">
+        <p class="caption">
+          <template v-if="!cargando && !error">
+            {{ citas.length }} {{ citas.length === 1 ? 'cita registrada' : 'citas registradas' }}
+          </template>
+          <template v-else>Tu historial de citas</template>
+        </p>
+
+        <button class="btn btn--primary btn--small" type="button" @click="irAAgendar">
+          <Icon icon="material-symbols-light:add-circle" aria-hidden="true" />
+          Agendar cita
         </button>
-
-        <!-- Controles de navegación de semana -->
-        <div class="btn-group-nav">
-          <button
-            class="btn btn--nav"
-            type="button"
-            :disabled="cargando"
-            @click="semanaOffset--"
-          >
-            &lt; Anterior
-          </button>
-          <button
-            class="btn btn--nav"
-            type="button"
-            :disabled="cargando"
-            @click="irAHoy"
-          >
-            Hoy
-          </button>
-          <button
-            class="btn btn--nav"
-            type="button"
-            :disabled="cargando"
-            @click="semanaOffset++"
-          >
-            Siguiente &gt;
-          </button>
-        </div>
-
-        <!-- Badge de Usuario Cliente -->
-        <div class="usuario-badge">
-          <Icon icon="material-symbols-light:account-circle" class="user-icon" />
-          <span class="user-name">Cliente: {{ auth.nombre || 'Mi cuenta' }}</span>
-        </div>
       </div>
-    </header>
 
-    <!-- Estado de Carga / Error -->
-    <div v-if="cargando" class="card estado-card">
-      <span class="spinner"></span>
-      <p>Cargando tus citas agendadas...</p>
-    </div>
+      <div v-if="cargando" class="visitas-grid" aria-busy="true" aria-label="Cargando tus citas">
+        <div v-for="fila in 4" :key="fila" class="cita-skeleton" aria-hidden="true"></div>
+      </div>
 
-    <div v-else-if="error" class="card estado-card error" role="alert">
-      <Icon icon="material-symbols-light:error-outline" class="error-icon" />
-      <p>{{ error }}</p>
-      <button class="btn btn--secondary btn--sm" type="button" @click="cargarCitas">Reintentar</button>
-    </div>
+      <div v-else-if="error" class="visitas-error" role="alert">
+        <Icon icon="material-symbols-light:error" class="visitas-error__icon" aria-hidden="true" />
+        <p>{{ error }}</p>
+        <button class="btn btn--outline btn--small" type="button" @click="cargarCitas">
+          Reintentar
+        </button>
+      </div>
 
-    <!-- Layout: Grilla Semanal + Panel Lateral de Detalle -->
-    <div v-else class="agenda-workspace">
-      <!-- 1. Grilla Semanal Horaria -->
-      <main class="grid-card card">
-        <div class="horario-table-wrapper">
-          <table class="horario-table">
-            <thead>
-              <tr>
-                <th class="th-hora"></th>
-                <th
-                  v-for="col in columnasDias"
-                  :key="col.iso"
-                  class="th-dia"
-                  :class="{ 'th-dia--activo': diaSeleccionadoIso === col.iso }"
-                  @click="seleccionarDia(col.iso)"
-                >
-                  <span class="th-dia__label">{{ col.abrev }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="h in horasGrilla" :key="h.hora" class="tr-hora">
-                <td class="td-hora-label">
-                  <span>{{ h.label }}</span>
-                </td>
-
-                <td
-                  v-for="col in columnasDias"
-                  :key="`${col.iso}-${h.hora}`"
-                  class="td-dia-slot"
-                  :class="{ 'td-dia-slot--activo': diaSeleccionadoIso === col.iso }"
-                  @click="seleccionarDia(col.iso)"
-                >
-                  <!-- Tarjetas de citas en esta hora -->
-                  <div
-                    v-for="cita in citasEnSlot(col.iso, h.hora)"
-                    :key="cita.id"
-                    class="cita-grid-card"
-                    :style="{
-                      backgroundColor: obtenerEstiloCita(cita).bg,
-                      borderLeftColor: obtenerEstiloCita(cita).border,
-                      color: obtenerEstiloCita(cita).text
-                    }"
-                    @click.stop="seleccionarDia(col.iso)"
-                  >
-                    <div class="cita-grid-card__top">
-                      <span class="cita-time">{{ cita.horaInicio?.substring(0, 5) }} - {{ cita.horaFin?.substring(0, 5) }}</span>
-                      <Icon :icon="obtenerEstiloCita(cita).icono" class="cita-grid-card__icon" />
-                    </div>
-                    <div class="cita-grid-card__info">
-                      <strong>{{ cita.servicioNombre }}</strong>
-                      <span class="cita-estilista-tag"> - {{ cita.estilistaNombre?.split(' ')[0] }}</span>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      <!-- 2. Panel Lateral: DETALLE DEL DÍA -->
-      <aside class="detalle-panel card">
-        <header class="detalle-header">
-          <h2 class="detalle-titulo">
-            DETALLE DEL DÍA: {{ infoDiaSeleccionado }}
-          </h2>
-        </header>
-
-        <div v-if="citasDelDiaSeleccionado.length === 0" class="detalle-vacio">
-          <Icon icon="material-symbols-light:event-available" class="vacio-icon" />
-          <p>No tienes citas agendadas para este día.</p>
-          <button
-            class="btn btn--secondary btn--sm btn-reservar-slot"
-            type="button"
-            @click="router.push({ name: 'agendar' })"
-          >
-            Reservar turno
+      <EstadoVacio
+        v-else-if="citas.length === 0"
+        title="Aún no tienes citas"
+        :description="`Cuando reserves una cita en ${config.nombre} aparecerá aquí, con su fecha, hora y estilista.`"
+        icon="material-symbols-light:event-note"
+      >
+        <template #action>
+          <button class="btn btn--outline btn--small" type="button" @click="irAAgendar">
+            Agendar mi primera cita
           </button>
-        </div>
+        </template>
+      </EstadoVacio>
 
-        <div v-else class="detalle-lista">
-          <article
-            v-for="cita in citasDelDiaSeleccionado"
-            :key="cita.id"
-            class="detalle-card"
-            :style="{
-              backgroundColor: obtenerEstiloCita(cita).bg,
-              borderLeftColor: obtenerEstiloCita(cita).border,
-              color: obtenerEstiloCita(cita).text
-            }"
-          >
-            <div class="detalle-card__top">
-              <span class="detalle-hora-badge">
-                {{ cita.horaInicio?.substring(0, 5) }} - {{ cita.horaFin?.substring(0, 5) }}
-              </span>
-              <Icon :icon="obtenerEstiloCita(cita).icono" class="detalle-card__icon" />
-            </div>
+      <template v-else>
+        <section
+          v-if="proximas.length"
+          class="visitas-grupo"
+          aria-labelledby="titulo-citas-proximas"
+        >
+          <h2 id="titulo-citas-proximas" class="visitas-grupo__titulo">Próximas</h2>
 
-            <p class="detalle-servicio">
-              <strong>Servicio:</strong> {{ cita.servicioNombre }}
-            </p>
+          <div class="visitas-grid">
+            <article v-for="cita in proximas" :key="cita.id" class="cita-card">
+              <div class="cita-card__fecha" aria-hidden="true">
+                <span class="cita-card__dia">{{ diaCorto(cita.fecha) }}</span>
+                <span class="cita-card__mes">{{ mesCorto(cita.fecha) }}</span>
+              </div>
 
-            <p class="detalle-estilista">
-              <strong>Estilista:</strong> {{ cita.estilistaNombre || 'Personal asignado' }}
-            </p>
+              <div class="cita-card__cuerpo">
+                <p class="cita-card__hora">
+                  <Icon icon="material-symbols-light:schedule" aria-hidden="true" />
+                  {{ horaTexto(cita) }}
+                </p>
 
-            <div class="detalle-card__footer">
-              <span class="detalle-estado">{{ cita.estado }}</span>
-              <span class="detalle-costo">{{ formatearPrecio(cita.costo, config.moneda) }}</span>
-            </div>
-          </article>
-        </div>
-      </aside>
+                <h3 class="cita-card__servicio">{{ cita.servicioNombre }}</h3>
+
+                <p class="cita-card__detalle">
+                  {{ formatearFecha(cita.fecha) }}
+                  <span v-if="cita.estilistaNombre"> · {{ cita.estilistaNombre }}</span>
+                </p>
+
+                <div class="cita-card__meta">
+                  <InsigniaEstado :estado="cita.estado" />
+                  <span class="cita-card__costo">
+                    {{ formatearPrecio(cita.costo, config.moneda) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="cita-card__acciones">
+                <button
+                  v-if="puedeModificar(cita)"
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  :aria-label="`Modificar la cita de ${cita.servicioNombre} del ${formatearFecha(cita.fecha)}`"
+                  @click="abrirModificar(cita)"
+                >
+                  <Icon icon="material-symbols-light:edit" aria-hidden="true" />
+                  Modificar
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section
+          v-if="anteriores.length"
+          class="visitas-grupo"
+          aria-labelledby="titulo-citas-anteriores"
+        >
+          <h2 id="titulo-citas-anteriores" class="visitas-grupo__titulo">Anteriores</h2>
+
+          <div class="visitas-grid">
+            <article
+              v-for="cita in anteriores"
+              :key="cita.id"
+              class="cita-card cita-card--pasada"
+            >
+              <div class="cita-card__fecha" aria-hidden="true">
+                <span class="cita-card__dia">{{ diaCorto(cita.fecha) }}</span>
+                <span class="cita-card__mes">{{ mesCorto(cita.fecha) }}</span>
+              </div>
+
+              <div class="cita-card__cuerpo">
+                <p class="cita-card__hora">
+                  <Icon icon="material-symbols-light:schedule" aria-hidden="true" />
+                  {{ horaTexto(cita) }}
+                </p>
+
+                <h3 class="cita-card__servicio">{{ cita.servicioNombre }}</h3>
+
+                <p class="cita-card__detalle">
+                  {{ formatearFecha(cita.fecha) }}
+                  <span v-if="cita.estilistaNombre"> · {{ cita.estilistaNombre }}</span>
+                </p>
+
+                <div class="cita-card__meta">
+                  <InsigniaEstado :estado="cita.estado" />
+                  <span class="cita-card__costo">
+                    {{ formatearPrecio(cita.costo, config.moneda) }}
+                  </span>
+                </div>
+              </div>
+
+              <div class="cita-card__acciones">
+                <button
+                  v-if="puedeModificar(cita)"
+                  class="btn btn--ghost btn--small"
+                  type="button"
+                  :aria-label="`Modificar la cita de ${cita.servicioNombre} del ${formatearFecha(cita.fecha)}`"
+                  @click="abrirModificar(cita)"
+                >
+                  <Icon icon="material-symbols-light:edit" aria-hidden="true" />
+                  Modificar
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </template>
     </div>
+
+    <ModalModificarCita
+      :open="Boolean(citaAEditar)"
+      :cita="citaAEditar"
+      :permitir-cancelar="false"
+      @close="citaAEditar = null"
+      @modificada="alModificarCita"
+    />
   </div>
 </template>
 
 <style scoped>
-.agenda-cliente-container {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px;
-  max-width: 1560px;
-  margin: 0 auto;
+.visitas-vista {
+  min-height: calc(100vh - var(--topbar-h));
+  background: var(--color-fondo);
 }
 
-/* Header superior estilo referencia */
-.agenda-top-header {
+.visitas-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
-.header-titulo {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0;
-  letter-spacing: -0.01em;
+.visitas-grupo + .visitas-grupo {
+  margin-top: var(--space-8);
 }
 
-.header-subtitulo {
-  font-size: 0.88rem;
-  color: #64748b;
-  margin: 2px 0 0 0;
+.visitas-grupo__titulo {
+  margin-bottom: var(--space-4);
+  color: var(--color-marino);
+  font-size: var(--text-heading-sm);
+  font-weight: var(--weight-regular);
 }
 
-.header-acciones {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn-agendar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  padding: 8px 16px;
-}
-
-.btn-group-nav {
-  display: flex;
-  align-items: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ffffff;
-}
-
-.btn--nav {
-  padding: 6px 14px;
-  background: transparent;
-  border: none;
-  border-right: 1px solid #cbd5e1;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: #334155;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.btn--nav:last-child {
-  border-right: none;
-}
-
-.btn--nav:hover:not(:disabled) {
-  background: #f1f5f9;
-}
-
-.usuario-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  color: #334155;
-  font-weight: 500;
-}
-
-.user-icon {
-  font-size: 18px;
-  color: #64748b;
-}
-
-/* Área de trabajo con grilla + panel lateral */
-.agenda-workspace {
+.visitas-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 20px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-4);
 }
 
-@media (max-width: 1100px) {
-  .agenda-workspace {
-    grid-template-columns: 1fr;
-  }
+.cita-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-blanco);
 }
 
-/* Tarjeta de la grilla */
-.grid-card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  overflow: hidden;
+.cita-card--pasada {
+  background: var(--color-superficie);
 }
 
-.horario-table-wrapper {
-  overflow-x: auto;
-}
-
-.horario-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.th-hora {
-  width: 85px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-
-.th-dia {
-  padding: 12px 8px;
-  text-align: center;
-  border-bottom: 1px solid #e2e8f0;
-  border-left: 1px solid #f1f5f9;
-  background: #f8fafc;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #475569;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.th-dia:hover {
-  background: #f1f5f9;
-}
-
-.th-dia--activo {
-  background: #e0f2fe !important;
-  color: #0369a1;
-  border-top: 3px solid #0284c7;
-}
-
-.th-dia__label {
-  display: block;
-  letter-spacing: 0.02em;
-}
-
-.tr-hora {
-  height: 60px;
-}
-
-.td-hora-label {
-  padding: 6px 10px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #64748b;
-  text-align: right;
-  vertical-align: top;
-  border-bottom: 1px solid #f1f5f9;
-  background: #ffffff;
-  border-right: 1px solid #f1f5f9;
-  white-space: nowrap;
-}
-
-.td-dia-slot {
-  border-bottom: 1px solid #f1f5f9;
-  border-left: 1px solid #f1f5f9;
-  padding: 4px;
-  vertical-align: top;
-  background: #ffffff;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.td-dia-slot:hover {
-  background: #f8fafc;
-}
-
-.td-dia-slot--activo {
-  background: #f0f9ff;
-}
-
-.cita-grid-card {
-  border-radius: 6px;
-  border-left-width: 4px;
-  border-left-style: solid;
-  padding: 6px 8px;
-  font-size: 0.78rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-  margin-bottom: 4px;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  overflow: hidden;
-}
-
-.cita-grid-card:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
-}
-
-.cita-grid-card__top {
+.cita-card__fecha {
   display: flex;
+  width: 64px;
+  height: 64px;
   align-items: center;
-  justify-content: space-between;
-  font-weight: 700;
-  font-size: 0.75rem;
-  margin-bottom: 2px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  border: var(--borde-suave);
+  border-radius: var(--radio-sm);
+  background: var(--color-blanco);
 }
 
-.cita-grid-card__icon {
-  font-size: 14px;
-  opacity: 0.85;
+.cita-card__dia {
+  color: var(--color-marino);
+  font-family: var(--fuente-titulo);
+  font-size: 28px;
+  line-height: 1;
 }
 
-.cita-grid-card__info {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.75rem;
-  line-height: 1.2;
+.cita-card__mes {
+  color: var(--color-texto-suave);
+  font-size: var(--text-caption);
+  text-align: center;
+  text-transform: lowercase;
 }
 
-.cita-estilista-tag {
-  opacity: 0.85;
-  font-weight: normal;
+.cita-card__cuerpo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-/* Panel Lateral: Detalle del Día */
-.detalle-panel {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  padding: 16px 18px;
-  position: sticky;
-  top: 20px;
+.cita-card__hora {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-azul);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
 }
 
-.detalle-header {
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
-  margin-bottom: 14px;
+.cita-card__hora :deep(svg) {
+  width: 16px;
+  height: 16px;
 }
 
-.detalle-titulo {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #1e293b;
+.cita-card__servicio {
   margin: 0;
-  letter-spacing: 0.02em;
+  color: var(--color-marino);
+  font-size: var(--text-body-lg);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
 }
 
-.detalle-vacio {
+.cita-card__detalle {
+  color: var(--color-texto-suave);
+  font-size: var(--text-caption);
+}
+
+.cita-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.cita-card__costo {
+  color: var(--color-marino);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+}
+
+.cita-card__acciones {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  border-top: var(--borde-suave);
+  padding-top: var(--space-3);
+}
+
+.cita-card__acciones:empty {
+  display: none;
+}
+
+.cita-skeleton {
+  min-height: 150px;
+  border: var(--borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+}
+
+.visitas-error {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px 16px;
-  color: #94a3b8;
+  gap: var(--space-3);
+  padding: var(--space-12) var(--space-4);
+  border: var(--borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-blanco);
   text-align: center;
-  font-size: 0.85rem;
-  gap: 12px;
 }
 
-.vacio-icon {
-  font-size: 36px;
-  color: #cbd5e1;
+.visitas-error__icon {
+  width: 32px;
+  height: 32px;
+  color: var(--color-marino);
 }
 
-.btn-reservar-slot {
-  margin-top: 4px;
+.visitas-error p {
+  color: var(--color-texto-suave);
+  font-size: var(--text-body);
 }
 
-.detalle-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+@media (max-width: 768px) {
+  .visitas-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 
-.detalle-card {
-  border-radius: 8px;
-  border-left-width: 4px;
-  border-left-style: solid;
-  padding: 12px 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
+  .visitas-toolbar .btn {
+    width: 100%;
+  }
 
-.detalle-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.detalle-hora-badge {
-  font-weight: 700;
-  font-size: 0.82rem;
-}
-
-.detalle-card__icon {
-  font-size: 18px;
-  opacity: 0.85;
-}
-
-.detalle-servicio,
-.detalle-estilista {
-  margin: 0 0 4px 0;
-  font-size: 0.83rem;
-  line-height: 1.35;
-}
-
-.detalle-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 6px;
-  border-top: 1px dashed rgba(0, 0, 0, 0.1);
-  font-size: 0.78rem;
-}
-
-.detalle-estado {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.7rem;
-}
-
-.detalle-costo {
-  font-weight: 800;
-  font-size: 0.88rem;
-}
-
-/* Estado de carga */
-.estado-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-  gap: 12px;
-  text-align: center;
-  color: #64748b;
-}
-
-.spinner {
-  width: 28px;
-  height: 28px;
-  border: 3px solid #e2e8f0;
-  border-top-color: #0284c7;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  .visitas-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

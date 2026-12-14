@@ -9,8 +9,14 @@ import './iconos.js';
 import AplicacionPeluqueria from './AplicacionPeluqueria.vue';
 import router from './enrutador/index.js';
 
-const app = createApp(AplicacionPeluqueria);
+import { useAlmacenConfiguracion } from './almacenes/configuracion.js';
 
-app.use(createPinia());
+const app = createApp(AplicacionPeluqueria);
+const pinia = createPinia();
+
+app.use(pinia);
 app.use(router);
 app.mount('#app');
+
+// Nombre, teléfono, horario y moneda del salón: se piden una sola vez para todas las vistas.
+useAlmacenConfiguracion(pinia).cargar();

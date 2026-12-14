@@ -55,21 +55,12 @@ const mensajeCancelar = computed(() => {
   return `¿Cancelar la cita de ${cliente} a las ${hora}? El horario volverá a estar libre.`;
 });
 
-// Horas de la grilla (de 8:00 AM a 7:00 PM)
-const horasGrilla = [
-  { hora: 8, label: '8:00 AM' },
-  { hora: 9, label: '9:00 AM' },
-  { hora: 10, label: '10:00 AM' },
-  { hora: 11, label: '11:00 AM' },
-  { hora: 12, label: '12:00 PM' },
-  { hora: 13, label: '1:00 PM' },
-  { hora: 14, label: '2:00 PM' },
-  { hora: 15, label: '3:00 PM' },
-  { hora: 16, label: '4:00 PM' },
-  { hora: 17, label: '5:00 PM' },
-  { hora: 18, label: '6:00 PM' },
-  { hora: 19, label: '7:00 PM' },
-];
+// La reja de la vista Semana también sale del horario configurado del salón.
+function etiquetaHora12(hora) {
+  const sufijo = hora < 12 ? 'AM' : 'PM';
+  const hora12 = hora % 12 === 0 ? 12 : hora % 12;
+  return `${hora12}:00 ${sufijo}`;
+}
 
 // Cálculo correcto de la semana laboral (Lunes a Sábado)
 function getSemanaLaboral(offset = 0) {
@@ -109,13 +100,41 @@ const subtituloRango = computed(() => {
 
 /* ----------------------------- Vista Día ----------------------------- */
 
-const HORA_APERTURA = 9;
-const HORA_CIERRE = 18;
+const HORA_APERTURA_DEFECTO = 9 * 60;
+const HORA_CIERRE_DEFECTO = 18 * 60;
 const ALTO_POR_MINUTO = 1.5;
 
 function dosCifras(valor) {
   return String(valor).padStart(2, '0');
 }
+
+/** "08:30" → 510 minutos; si falta el dato, se usa el valor por defecto. */
+function minutosDeTexto(texto, porDefecto) {
+  const [horas, minutos] = String(texto || '').split(':').map(Number);
+  if (!Number.isFinite(horas)) return porDefecto;
+  return horas * 60 + (Number.isFinite(minutos) ? minutos : 0);
+}
+
+/** La reja de la agenda sale del horario configurado del salón, no de horas fijas. */
+const aperturaMin = computed(() =>
+  minutosDeTexto(config.horaApertura, HORA_APERTURA_DEFECTO)
+);
+const cierreMin = computed(() =>
+  Math.max(minutosDeTexto(config.horaCierre, HORA_CIERRE_DEFECTO), aperturaMin.value + 60)
+);
+
+/** Filas horarias de la vista Semana, entre la apertura y el cierre configurados. */
+const horasGrilla = computed(() => {
+  const marcas = [];
+  const primera = Math.ceil(aperturaMin.value / 60) * 60;
+
+  for (let minuto = primera; minuto < cierreMin.value; minuto += 60) {
+    const hora = Math.floor(minuto / 60);
+    marcas.push({ hora, label: etiquetaHora12(hora) });
+  }
+
+  return marcas;
+});
 
 function aIsoLocal(fecha) {
   return `${fecha.getFullYear()}-${dosCifras(fecha.getMonth() + 1)}-${dosCifras(fecha.getDate())}`;
@@ -182,18 +201,23 @@ const etiquetaTotal = computed(() =>
 );
 
 const horasDia = computed(() => {
-  const horas = [];
-  for (let hora = HORA_APERTURA; hora < HORA_CIERRE; hora++) {
-    horas.push({
-      hora,
-      label: `${hora}:00`,
-      top: (hora - HORA_APERTURA) * 60 * ALTO_POR_MINUTO,
+  const marcas = [];
+  const inicio = aperturaMin.value;
+  const fin = cierreMin.value;
+  const primera = Math.ceil(inicio / 60) * 60;
+
+  for (let minuto = primera; minuto < fin; minuto += 60) {
+    marcas.push({
+      hora: Math.floor(minuto / 60),
+      label: `${dosCifras(Math.floor(minuto / 60))}:${dosCifras(minuto % 60)}`,
+      top: (minuto - inicio) * ALTO_POR_MINUTO,
     });
   }
-  return horas;
+
+  return marcas;
 });
 
-const altoDia = (HORA_CIERRE - HORA_APERTURA) * 60 * ALTO_POR_MINUTO;
+const altoDia = computed(() => (cierreMin.value - aperturaMin.value) * ALTO_POR_MINUTO);
 
 function minutosDelDia(hora) {
   if (!hora) return 0;
@@ -397,7 +421,7 @@ function estiloBloque(cita) {
   const inicio = minutosDelDia(cita.horaInicio);
   const fin = minutosDelDia(cita.horaFin);
   const duracion = Math.max(fin - inicio, 15);
-  const top = Math.max(0, (inicio - HORA_APERTURA * 60) * ALTO_POR_MINUTO);
+  const top = Math.max(0, (inicio - aperturaMin.value) * ALTO_POR_MINUTO);
   const estilo = obtenerEstiloCita(cita);
 
   return {
@@ -506,9 +530,13 @@ onMounted(async () => {
       :subtitle="vista === 'dia' ? subtituloDia : subtituloRango"
     >
       <template #stats>
-        <TarjetaCifra :value="totalCitas" :label="etiquetaTotal" />
-        <TarjetaCifra :value="totalConfirmadas" label="Confirmadas" />
-        <TarjetaCifra v-if="esAdmin" :value="columnasEstilistas.length" label="Estilistas" />
+        <TarjetaCifra :value="cargando ? '—' : totalCitas" :label="etiquetaTotal" />
+        <TarjetaCifra :value="cargando ? '—' : totalConfirmadas" label="Confirmadas" />
+        <TarjetaCifra
+          v-if="esAdmin"
+          :value="cargando ? '—' : columnasEstilistas.length"
+          label="Estilistas"
+        />
       </template>
     </EncabezadoPagina>
 

@@ -164,7 +164,7 @@ router.beforeEach((to) => {
 });
 
 router.afterEach((to) => {
-  const titulo = to.meta.title ? `${to.meta.title} · Armandeus` : 'Armandeus';
+  const titulo = to.meta.title ? `${to.meta.title} · Peluquería` : 'Peluquería';
   document.title = titulo;
 });
 

@@ -38,21 +38,27 @@ export function formatearPrecio(valor, moneda = '') {
 
   if (!Number.isFinite(numero)) return '—';
 
-  if (moneda) {
-    try {
-      return new Intl.NumberFormat('es-VE', {
-        style: 'currency',
-        currency: moneda,
-      }).format(numero);
-    } catch {
-      // Si la moneda configurada no es válida, se muestra el número sin símbolo.
-    }
-  }
-
-  return new Intl.NumberFormat('es-VE', {
+  const numeroFormateado = new Intl.NumberFormat('es-VE', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(numero);
+
+  if (moneda) {
+    // Códigos ISO (VES, USD) los resuelve Intl; un símbolo literal (Bs.) se antepone.
+    if (/^[A-Z]{3}$/.test(moneda)) {
+      try {
+        return new Intl.NumberFormat('es-VE', {
+          style: 'currency',
+          currency: moneda,
+        }).format(numero);
+      } catch {
+        // Si la moneda configurada no es válida, se usa el texto tal cual.
+      }
+    }
+    return `${moneda} ${numeroFormateado}`;
+  }
+
+  return numeroFormateado;
 }
 
 export function formatearDuracion(minutos) {

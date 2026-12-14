@@ -648,7 +648,7 @@ onMounted(cargarServicios);
 
 .placeholder-icono {
   font-size: 48px;
-  color: var(--color-azul);
+  color: currentColor;
   margin-bottom: var(--space-2);
 }
 

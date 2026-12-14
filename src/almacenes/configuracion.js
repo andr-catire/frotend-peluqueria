@@ -12,6 +12,9 @@ export const useAlmacenConfiguracion = defineStore('configuracion', () => {
   const telefono = computed(() => configuracion.value?.telefono || '');
   const horario = computed(() => configuracion.value?.horarioAtencion || '');
   const moneda = computed(() => configuracion.value?.moneda || '');
+  /** Hora de apertura en formato HH:mm; la agenda la usa para dibujar su reja. */
+  const horaApertura = computed(() => (configuracion.value?.horaApertura || '').slice(0, 5));
+  const horaCierre = computed(() => (configuracion.value?.horaCierre || '').slice(0, 5));
 
   async function cargar({ forzar = false } = {}) {
     if (cargando.value) return;
@@ -39,6 +42,8 @@ export const useAlmacenConfiguracion = defineStore('configuracion', () => {
     telefono,
     horario,
     moneda,
+    horaApertura,
+    horaCierre,
     cargar,
   };
 });
