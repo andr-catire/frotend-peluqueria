@@ -51,6 +51,11 @@ const mostrarReservar = computed(() => auth.rol === 'CLIENTE');
 
 const nombreMarca = computed(() => config.nombre);
 
+/** Enlace de llamada con solo dígitos y el signo +; el teléfono se muestra tal cual. */
+const enlaceTelefono = computed(
+  () => `tel:${String(config.telefono || '').replace(/[^+\d]/g, '')}`
+);
+
 function esActiva(name) {
   return route.name === name;
 }
@@ -132,7 +137,7 @@ function cerrarSesion() {
         </p>
         <p v-if="config.telefono" class="cliente-pie__dato">
           <Icon icon="material-symbols-light:call" aria-hidden="true" />
-          <a :href="`tel:${config.telefono.replace(/[^+\\d]/g, '')}`">{{ config.telefono }}</a>
+          <a :href="enlaceTelefono">{{ config.telefono }}</a>
         </p>
       </div>
     </footer>
