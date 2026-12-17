@@ -155,12 +155,17 @@ function inicialEstilista(nombre) {
   border: var(--borde-suave);
   border-radius: var(--radio-md);
   background: var(--color-blanco);
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
 }
 
 .service-card:hover,
 .service-card--abierta {
-  border-color: var(--color-borde-medio);
+  border-color: color-mix(in srgb, var(--color-azul) 45%, var(--color-borde-suave));
+  box-shadow: var(--sombra-suave);
+  transform: translateY(-3px);
 }
 
 .service-card__image {
@@ -172,6 +177,11 @@ function inicialEstilista(nombre) {
   border-radius: var(--radio-sm);
   background: var(--color-superficie);
   object-fit: cover;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.service-card:hover .service-card__image {
+  transform: scale(1.02);
 }
 
 .service-card__image--placeholder {
@@ -217,17 +227,24 @@ function inicialEstilista(nombre) {
   cursor: pointer;
   transition:
     border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .service-card__toggle:hover {
   border-color: var(--color-azul);
   background: var(--color-blanco);
+  color: var(--color-azul);
 }
 
 .service-card__toggle :deep(svg) {
   width: 20px;
   height: 20px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.service-card--abierta .service-card__toggle :deep(svg) {
+  transform: rotate(180deg);
 }
 
 .service-card__details {
@@ -236,6 +253,7 @@ function inicialEstilista(nombre) {
   gap: var(--space-4);
   padding-top: var(--space-4);
   border-top: var(--borde-suave);
+  animation: aparecer 240ms var(--ease-out) both;
 }
 
 .service-card__description {
@@ -335,7 +353,7 @@ function inicialEstilista(nombre) {
   border-radius: 50%;
   background: var(--color-azul);
   color: var(--color-blanco);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: var(--weight-bold);
 }
 
@@ -353,5 +371,16 @@ function inicialEstilista(nombre) {
   margin-top: auto;
   padding-top: var(--space-3);
   border-top: var(--borde-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card:hover,
+  .service-card--abierta {
+    transform: none;
+  }
+
+  .service-card:hover .service-card__image {
+    transform: none;
+  }
 }
 </style>

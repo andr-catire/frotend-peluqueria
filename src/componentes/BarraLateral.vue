@@ -108,6 +108,17 @@ function destino(item) {
   background: var(--color-blanco);
 }
 
+.nav-link :deep(svg) {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.nav-link:hover :deep(svg) {
+  transform: scale(1.08);
+}
+
 .sidebar__top {
   display: flex;
   min-height: var(--topbar-h);
@@ -133,12 +144,16 @@ function destino(item) {
   aspect-ratio: 1;
   flex-shrink: 0;
   place-items: center;
-  border: var(--borde-suave);
   border-radius: var(--radio-pill);
-  background: var(--color-superficie);
-  color: var(--color-marino);
+  background: var(--gradiente-primario);
+  color: var(--color-blanco);
   font-family: var(--fuente-titulo);
   font-size: 20px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-8deg) scale(1.05);
 }
 
 .sidebar__close {
@@ -172,17 +187,21 @@ function destino(item) {
   text-decoration: none;
   transition:
     background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .nav-link:hover {
   background: color-mix(in srgb, var(--color-superficie) 60%, transparent);
   text-decoration: none;
+  transform: translateX(2px);
 }
 
 .nav-link.is-active {
   border-left-color: var(--color-azul);
   background: var(--color-superficie);
+  color: var(--color-marino);
   font-weight: var(--weight-semibold);
 }
 
@@ -264,7 +283,16 @@ function destino(item) {
     height: 100%;
     padding: 0;
     border: 0;
-    background: color-mix(in srgb, var(--color-marino) 45%, transparent);
+    background: var(--color-velo);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-link:hover,
+  .brand:hover .brand__mark {
+    transform: none;
   }
 }
 </style>

@@ -189,6 +189,18 @@ onMounted(cargarServicios);
   gap: var(--space-2);
 }
 
+.servicios-hero__inner > * {
+  animation: aparecer 280ms var(--ease-out) both;
+}
+
+.servicios-hero__inner > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.servicios-hero__inner > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+
 .servicios-hero__title {
   font-family: var(--fuente-titulo);
   font-size: clamp(36px, 5vw, 56px);
@@ -255,6 +267,30 @@ onMounted(cargarServicios);
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-12);
+}
+
+.servicios-grid > * {
+  animation: aparecer-escala 280ms var(--ease-out) both;
+}
+
+.servicios-grid > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.servicios-grid > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.servicios-grid > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.servicios-grid > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.servicios-grid > *:nth-child(n + 6) {
+  animation-delay: 200ms;
 }
 
 .servicio-skeleton {

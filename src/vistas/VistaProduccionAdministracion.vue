@@ -685,7 +685,7 @@ onMounted(() => {
 .metric-toggle__btn--active {
   background: var(--color-blanco);
   color: var(--color-marino);
-  box-shadow: 0 1px 3px rgb(13 43 82 / 10%);
+  box-shadow: var(--sombra-mini);
 }
 
 .bars-list {

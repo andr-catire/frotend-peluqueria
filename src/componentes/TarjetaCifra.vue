@@ -27,7 +27,19 @@ defineProps({
   padding: var(--space-4) var(--space-6);
   border: var(--borde-suave);
   border-radius: var(--radio-md);
-  background: var(--color-blanco);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--color-blanco) 92%, var(--color-superficie)) 0%, var(--color-blanco) 70%);
+  box-shadow: var(--sombra-suave);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+
+.stat-card:hover {
+  border-color: color-mix(in srgb, var(--color-azul) 45%, var(--color-borde-suave));
+  box-shadow: var(--sombra-elevada);
+  transform: translateY(-2px);
 }
 
 .stat-card__value {
@@ -42,5 +54,11 @@ defineProps({
   color: var(--color-texto-suave);
   font-size: var(--text-caption);
   font-weight: var(--weight-regular);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat-card:hover {
+    transform: none;
+  }
 }
 </style>

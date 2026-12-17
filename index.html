@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Sistema de Peluquería</title>
+    <script>
+      // Aplica el tema guardado antes de pintar para evitar un destello claro/oscuro.
+      (function () {
+        try {
+          var guardado = window.localStorage.getItem('peluqueria.tema');
+          var oscuro =
+            guardado === 'oscuro' ||
+            (!guardado && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (oscuro) document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (e) {
+          /* Sin almacenamiento: se queda el tema claro. */
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

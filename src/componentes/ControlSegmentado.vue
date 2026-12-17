@@ -64,7 +64,7 @@ const emit = defineEmits(['update:modelValue']);
 }
 
 .segmented__item.is-active {
-  background: var(--color-marino);
+  background: var(--gradiente-primario);
   color: var(--color-blanco);
   font-weight: var(--weight-semibold);
 }

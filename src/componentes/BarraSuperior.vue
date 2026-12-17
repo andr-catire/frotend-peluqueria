@@ -2,6 +2,7 @@
 import { Icon } from '@iconify/vue';
 import { useRouter } from 'vue-router';
 import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
+import BotonTema from './BotonTema.vue';
 
 defineProps({
   title: {
@@ -40,6 +41,8 @@ function cerrarSesion() {
         <slot name="actions" />
       </div>
 
+      <BotonTema />
+
       <div class="user">
         <span class="user__initials" aria-hidden="true">{{ auth.iniciales }}</span>
         <span class="user__meta">
@@ -63,7 +66,9 @@ function cerrarSesion() {
   gap: var(--space-4);
   border-bottom: var(--borde-suave);
   padding-inline: var(--space-6);
-  background: var(--color-blanco);
+  background: color-mix(in srgb, var(--color-blanco) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .topbar__left,
@@ -80,7 +85,7 @@ function cerrarSesion() {
 }
 
 .topbar__right {
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .topbar__title {
@@ -116,7 +121,7 @@ function cerrarSesion() {
   place-items: center;
   border: var(--borde-suave);
   border-radius: var(--radio-pill);
-  background: var(--color-blanco);
+  background: var(--color-superficie);
   color: var(--color-marino);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);

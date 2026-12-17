@@ -344,6 +344,26 @@ onMounted(cargarCitas);
   gap: var(--space-4);
 }
 
+.visitas-grid > * {
+  animation: aparecer-escala 280ms var(--ease-out) both;
+}
+
+.visitas-grid > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.visitas-grid > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.visitas-grid > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.visitas-grid > *:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
 .cita-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -352,6 +372,16 @@ onMounted(cargarCitas);
   border: var(--borde-suave);
   border-radius: var(--radio-md);
   background: var(--color-blanco);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    transform var(--dur-base) var(--ease-out);
+}
+
+.cita-card:hover {
+  border-color: color-mix(in srgb, var(--color-azul) 40%, var(--color-borde-suave));
+  box-shadow: var(--sombra-suave);
+  transform: translateY(-2px);
 }
 
 .cita-card--pasada {
@@ -490,6 +520,12 @@ onMounted(cargarCitas);
 
   .visitas-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cita-card:hover {
+    transform: none;
   }
 }
 </style>

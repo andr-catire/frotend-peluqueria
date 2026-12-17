@@ -485,6 +485,7 @@ onMounted(cargarServicios);
   grid-template-columns: 360px 1fr;
   gap: var(--space-6);
   align-items: start;
+  animation: aparecer 260ms var(--ease-out) both;
 }
 
 /* Columna Lateral */
@@ -875,8 +876,8 @@ onMounted(cargarServicios);
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
   margin-right: var(--space-2);
@@ -905,7 +906,7 @@ onMounted(cargarServicios);
 
 .agendar-exito__icono {
   font-size: 64px;
-  color: #0e9f6e;
+  color: var(--color-exito-texto);
 }
 
 .agendar-exito__titulo {
@@ -943,8 +944,8 @@ onMounted(cargarServicios);
 }
 
 .badge-ok {
-  color: #03543f;
-  background: #def7ec;
+  color: var(--color-exito-texto);
+  background: var(--color-exito-fondo);
   padding: 2px 8px;
   border-radius: var(--radio-pill);
   font-size: 12px;

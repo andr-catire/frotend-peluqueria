@@ -7,20 +7,28 @@ import PlantillaAdministracion from './plantillas/PlantillaAdministracion.vue';
 
 const route = useRoute();
 const layout = computed(() => route.meta.layout ?? 'cliente');
+
+const plantillas = {
+  auth: PlantillaAutenticacion,
+  admin: PlantillaAdministracion,
+  cliente: PlantillaCliente,
+};
+
+const plantilla = computed(() => plantillas[layout.value] ?? null);
 </script>
 
 <template>
-  <PlantillaAutenticacion v-if="layout === 'auth'">
-    <RouterView />
-  </PlantillaAutenticacion>
+  <component :is="plantilla" v-if="plantilla">
+    <RouterView v-slot="{ Component, route: rutaActual }">
+      <Transition name="pagina" mode="out-in" appear>
+        <component :is="Component" :key="rutaActual.name || rutaActual.path" />
+      </Transition>
+    </RouterView>
+  </component>
 
-  <PlantillaAdministracion v-else-if="layout === 'admin'">
-    <RouterView />
-  </PlantillaAdministracion>
-
-  <PlantillaCliente v-else-if="layout === 'cliente'">
-    <RouterView />
-  </PlantillaCliente>
-
-  <RouterView v-else />
+  <RouterView v-else v-slot="{ Component, route: rutaActual }">
+    <Transition name="pagina" mode="out-in" appear>
+      <component :is="Component" :key="rutaActual.name || rutaActual.path" />
+    </Transition>
+  </RouterView>
 </template>

@@ -304,23 +304,38 @@ async function cargarAgenda() {
   }
 }
 
-// Estilo y color pastel de cada cita
+// Estilo y color pastel de cada cita (los valores viven en tokens.css y se adaptan al tema)
 const PALETA_COLORES = [
   {
-    bg: '#fce7f3',
-    border: '#f472b6',
-    text: '#831843',
+    bg: 'var(--cita-1-bg)',
+    border: 'var(--cita-1-border)',
+    text: 'var(--cita-1-text)',
     icono: 'material-symbols-light:content-cut',
   }, // Rosa pastel
-  { bg: '#ffedd5', border: '#fb923c', text: '#7c2d12', icono: 'material-symbols-light:air' }, // Melocotón/Naranja pastel
   {
-    bg: '#e0f2fe',
-    border: '#38bdf8',
-    text: '#0369a1',
+    bg: 'var(--cita-2-bg)',
+    border: 'var(--cita-2-border)',
+    text: 'var(--cita-2-text)',
+    icono: 'material-symbols-light:air',
+  }, // Melocotón/Naranja pastel
+  {
+    bg: 'var(--cita-3-bg)',
+    border: 'var(--cita-3-border)',
+    text: 'var(--cita-3-text)',
     icono: 'material-symbols-light:content-cut',
   }, // Azul pastel
-  { bg: '#f3e8ff', border: '#c084fc', text: '#581c87', icono: 'material-symbols-light:brush' }, // Lila pastel
-  { bg: '#dcfce7', border: '#4ade80', text: '#14532d', icono: 'material-symbols-light:spa' }, // Verde menta pastel
+  {
+    bg: 'var(--cita-4-bg)',
+    border: 'var(--cita-4-border)',
+    text: 'var(--cita-4-text)',
+    icono: 'material-symbols-light:brush',
+  }, // Lila pastel
+  {
+    bg: 'var(--cita-5-bg)',
+    border: 'var(--cita-5-border)',
+    text: 'var(--cita-5-text)',
+    icono: 'material-symbols-light:spa',
+  }, // Verde menta pastel
 ];
 
 function obtenerEstiloCita(cita) {
@@ -922,10 +937,10 @@ onMounted(async () => {
 
 /* Tarjeta de la grilla */
 .grid-card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--color-blanco);
+  border-radius: var(--radio-sm);
+  border: var(--borde-suave);
+  box-shadow: var(--sombra-mini);
   overflow: hidden;
 }
 
@@ -942,32 +957,35 @@ onMounted(async () => {
 /* Encabezados de días */
 .th-hora {
   width: 85px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-bottom: var(--borde-suave);
+  background: var(--color-superficie-suave);
 }
 
 .th-dia {
   padding: 12px 8px;
   text-align: center;
-  border-bottom: 1px solid #e2e8f0;
-  border-left: 1px solid #f1f5f9;
-  background: #f8fafc;
+  border-bottom: var(--borde-suave);
+  border-left: 1px solid var(--color-borde-tenue);
+  background: var(--color-superficie-suave);
   font-size: 0.85rem;
-  font-weight: 700;
-  color: #475569;
+  font-weight: var(--weight-bold);
+  color: var(--color-texto-suave);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
 }
 
 .th-dia:hover {
-  background: #f1f5f9;
+  background: var(--color-superficie);
 }
 
 /* Día activo destacado en azul */
 .th-dia--activo {
-  background: #e0f2fe !important;
-  color: #0369a1;
-  border-top: 3px solid #0284c7;
+  background: var(--color-superficie-fuerte) !important;
+  color: var(--color-azul);
+  border-top: 3px solid var(--color-azul);
 }
 
 .th-dia__label {
@@ -983,33 +1001,33 @@ onMounted(async () => {
 .td-hora-label {
   padding: 6px 10px;
   font-size: 0.78rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: var(--weight-semibold);
+  color: var(--color-texto-suave);
   text-align: right;
   vertical-align: top;
-  border-bottom: 1px solid #f1f5f9;
-  background: #ffffff;
-  border-right: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-borde-tenue);
+  background: var(--color-blanco);
+  border-right: 1px solid var(--color-borde-tenue);
   white-space: nowrap;
 }
 
 .td-dia-slot {
-  border-bottom: 1px solid #f1f5f9;
-  border-left: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--color-borde-tenue);
+  border-left: 1px solid var(--color-borde-tenue);
   padding: 4px;
   vertical-align: top;
-  background: #ffffff;
+  background: var(--color-blanco);
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 .td-dia-slot:hover {
-  background: #f8fafc;
+  background: var(--color-superficie-suave);
 }
 
 /* Columna activa del día tintada en azul suave */
 .td-dia-slot--activo {
-  background: #f0f9ff;
+  background: var(--color-superficie-azul);
 }
 
 /* Tarjeta de cita dentro de la celda de la grilla */
@@ -1019,17 +1037,17 @@ onMounted(async () => {
   border-left-style: solid;
   padding: 6px 8px;
   font-size: 0.78rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--sombra-mini);
   margin-bottom: 4px;
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
   overflow: hidden;
 }
 
 .cita-grid-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--sombra-suave);
 }
 
 .cita-grid-card__top {
@@ -1056,10 +1074,10 @@ onMounted(async () => {
 
 /* Panel Lateral: Detalle del Día */
 .detalle-panel {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  background: var(--color-blanco);
+  border-radius: var(--radio-sm);
+  border: var(--borde-suave);
+  box-shadow: var(--sombra-suave);
   padding: 16px 18px;
   position: sticky;
   top: 20px;
@@ -1067,14 +1085,14 @@ onMounted(async () => {
 
 .detalle-header {
   padding-bottom: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: var(--borde-suave);
   margin-bottom: 14px;
 }
 
 .detalle-titulo {
   font-size: 0.88rem;
-  font-weight: 700;
-  color: #1e293b;
+  font-weight: var(--weight-bold);
+  color: var(--color-marino);
   margin: 0;
   letter-spacing: 0.02em;
 }
@@ -1094,7 +1112,7 @@ onMounted(async () => {
   border-left-width: 4px;
   border-left-style: solid;
   padding: 12px 14px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--sombra-mini);
 }
 
 .detalle-card__top {
@@ -1127,7 +1145,7 @@ onMounted(async () => {
   justify-content: space-between;
   margin-top: 8px;
   padding-top: 6px;
-  border-top: 1px dashed rgba(0, 0, 0, 0.1);
+  border-top: 1px dashed color-mix(in srgb, currentColor 22%, transparent);
   font-size: 0.78rem;
 }
 
@@ -1144,10 +1162,10 @@ onMounted(async () => {
 
 /* Vista Día: columnas por estilista y bloques proporcionales */
 .dia-card {
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  background: var(--color-blanco);
+  border-radius: var(--radio-sm);
+  border: var(--borde-suave);
+  box-shadow: var(--sombra-mini);
   overflow: hidden;
 }
 
@@ -1157,9 +1175,9 @@ onMounted(async () => {
   gap: 8px;
   margin: 0;
   padding: 10px 18px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #475569;
+  border-bottom: var(--borde-suave);
+  background: var(--color-superficie-suave);
+  color: var(--color-texto-suave);
   font-size: 0.85rem;
 }
 
@@ -1179,13 +1197,13 @@ onMounted(async () => {
 
 .dia-board__eje {
   flex: 0 0 64px;
-  background: #f8fafc;
-  border-right: 1px solid #e2e8f0;
+  background: var(--color-superficie-suave);
+  border-right: var(--borde-suave);
 }
 
 .dia-board__eje-cabecera {
   height: 52px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: var(--borde-suave);
 }
 
 .dia-board__eje-cuerpo {
@@ -1197,8 +1215,8 @@ onMounted(async () => {
   right: 8px;
   transform: translateY(-50%);
   font-size: 0.7rem;
-  font-weight: 600;
-  color: #64748b;
+  font-weight: var(--weight-semibold);
+  color: var(--color-texto-suave);
   white-space: nowrap;
 }
 
@@ -1209,7 +1227,7 @@ onMounted(async () => {
 .dia-board__columna {
   flex: 1 1 0;
   min-width: 168px;
-  border-right: 1px solid #e2e8f0;
+  border-right: var(--borde-suave);
 }
 
 .dia-board__columna:last-child {
@@ -1223,22 +1241,22 @@ onMounted(async () => {
   gap: 2px;
   height: 52px;
   padding: 8px 10px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--color-superficie-suave);
+  border-bottom: var(--borde-suave);
 }
 
 .dia-board__estilista {
   overflow: hidden;
   font-size: 0.85rem;
-  font-weight: 700;
-  color: #334155;
+  font-weight: var(--weight-bold);
+  color: var(--color-marino);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dia-board__conteo {
   font-size: 0.72rem;
-  color: #64748b;
+  color: var(--color-texto-suave);
 }
 
 .dia-board__columna-cuerpo {
@@ -1246,8 +1264,8 @@ onMounted(async () => {
   overflow: hidden;
   background-image: repeating-linear-gradient(
     to bottom,
-    #f1f5f9 0,
-    #f1f5f9 1px,
+    var(--color-borde-tenue) 0,
+    var(--color-borde-tenue) 1px,
     transparent 1px,
     transparent 90px
   );
@@ -1264,7 +1282,7 @@ onMounted(async () => {
   padding: 4px 8px;
   border-left: 4px solid;
   border-radius: 6px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--sombra-mini);
   font-size: 0.7rem;
   line-height: 1.15;
 }
@@ -1332,6 +1350,12 @@ onMounted(async () => {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cita-grid-card:hover {
+    transform: none;
   }
 }
 </style>

@@ -2,6 +2,10 @@
   color-scheme: light;
 }
 
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -13,6 +17,19 @@ html {
   scroll-behavior: smooth;
   scrollbar-color: var(--color-borde-medio) transparent;
   scrollbar-width: thin;
+}
+
+/* Transición suave de colores solo mientras se alterna el tema (evita animar la carga). */
+html.cambiando-tema,
+html.cambiando-tema *,
+html.cambiando-tema *::before,
+html.cambiando-tema *::after {
+  transition:
+    background-color 220ms var(--ease-out),
+    border-color 220ms var(--ease-out),
+    color 220ms var(--ease-out),
+    fill 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -146,7 +163,7 @@ button:disabled {
 }
 
 ::selection {
-  background: var(--color-superficie);
+  background: var(--color-superficie-fuerte);
   color: var(--color-marino);
 }
 
@@ -204,7 +221,9 @@ button:disabled {
   color: var(--color-texto-suave);
 }
 
+/* ===== Botones ===== */
 .btn {
+  position: relative;
   display: inline-flex;
   min-height: 48px;
   align-items: center;
@@ -225,6 +244,7 @@ button:disabled {
     background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
     transform var(--dur-fast) var(--ease-out);
 }
 
@@ -232,7 +252,11 @@ button:disabled {
   text-decoration: none;
 }
 
-.btn:active {
+.btn:not(.btn--link):hover:not(:disabled):not([aria-disabled='true']) {
+  transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled):not([aria-disabled='true']) {
   transform: scale(0.97);
 }
 
@@ -243,23 +267,27 @@ button:disabled {
 }
 
 .btn--primary {
-  border-color: var(--color-marino);
-  background: var(--color-marino);
+  border-color: transparent;
+  background: var(--gradiente-primario);
   color: var(--color-blanco);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--color-azul) 75%, transparent);
 }
 
 .btn--primary:hover:not(:disabled) {
-  border-color: var(--color-marino-hover);
-  background: var(--color-marino-hover);
+  background: var(--gradiente-primario-hover);
+  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--color-azul) 85%, transparent);
 }
 
-.btn--ghost {
+.btn--ghost,
+.btn--outline {
   border-color: var(--color-marino);
   background: transparent;
   color: var(--color-marino);
 }
 
-.btn--ghost:hover:not(:disabled) {
+.btn--ghost:hover:not(:disabled),
+.btn--outline:hover:not(:disabled) {
+  border-color: var(--color-azul);
   background: var(--color-superficie);
 }
 
@@ -275,17 +303,22 @@ button:disabled {
   min-height: 40px;
   padding: 0;
   border-color: var(--color-borde-suave);
-  border-radius: var(--radio-pill);
   background: var(--color-blanco);
 }
 
 .btn--icon:hover:not(:disabled) {
+  border-color: var(--color-azul);
   background: var(--color-superficie);
 }
 
 .btn--icon svg {
   width: 20px;
   height: 20px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.btn--icon:hover:not(:disabled) svg {
+  transform: scale(1.08);
 }
 
 .btn--link {
@@ -298,6 +331,7 @@ button:disabled {
   text-underline-offset: 3px;
 }
 
+/* ===== Campos ===== */
 .field {
   display: flex;
   flex-direction: column;
@@ -333,10 +367,15 @@ button:disabled {
   border: 1px solid var(--color-texto-suave);
   border-radius: var(--radio-sm);
   background: var(--color-blanco);
+  color: var(--color-marino);
   font-family: var(--fuente-texto);
   font-size: var(--text-body);
   font-weight: var(--weight-regular);
   line-height: 1.4;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 .input::placeholder,
@@ -356,6 +395,7 @@ button:disabled {
   border-color: var(--color-azul);
   outline: 2px solid var(--color-azul);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-azul) 16%, transparent);
 }
 
 .input[aria-invalid='true'],
@@ -369,10 +409,11 @@ button:disabled {
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--color-marino);
+  border: 1px solid var(--color-error-borde);
+  border-left: 3px solid var(--color-error-texto);
   border-radius: var(--radio-sm);
-  background: var(--color-blanco);
-  color: var(--color-marino);
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
   line-height: 1.5;
@@ -384,6 +425,71 @@ button:disabled {
 
 .admin-layout .btn {
   font-size: var(--text-body);
+}
+
+/* ===== Movimiento e interacciones ===== */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aparecer-escala {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes flotar {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+/* Transición entre vistas (AplicacionPeluqueria) */
+.pagina-enter-active {
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.pagina-leave-active {
+  transition:
+    opacity 100ms var(--ease-out),
+    transform 100ms var(--ease-out);
+}
+
+.pagina-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.pagina-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
 @media (max-width: 768px) {
@@ -406,11 +512,25 @@ button:disabled {
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
+  html.cambiando-tema,
+  html.cambiando-tema *,
+  html.cambiando-tema *::before,
+  html.cambiando-tema *::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn:hover,
   .btn:active {
+    transform: none;
+  }
+
+  .pagina-enter-from,
+  .pagina-leave-to {
     transform: none;
   }
 }

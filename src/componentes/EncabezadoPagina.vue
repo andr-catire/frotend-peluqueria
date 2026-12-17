@@ -64,11 +64,32 @@ const partes = computed(() => {
 
 <style scoped>
 .page-header {
+  position: relative;
+  overflow: hidden;
   border-bottom: var(--borde-suave);
-  background: var(--color-superficie);
+  background: var(--gradiente-banda);
+}
+
+/* Halo decorativo muy suave que aporta profundidad a la banda. */
+.page-header::after {
+  position: absolute;
+  top: -140px;
+  right: -80px;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-azul) 16%, transparent) 0%,
+    transparent 68%
+  );
+  content: '';
+  pointer-events: none;
 }
 
 .page-header__inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: min(100% - 32px, var(--page-max));
   align-items: flex-end;
@@ -80,6 +101,7 @@ const partes = computed(() => {
 
 .page-header__text {
   min-width: 0;
+  animation: aparecer 260ms var(--ease-out) both;
 }
 
 .page-header__label {
@@ -87,7 +109,7 @@ const partes = computed(() => {
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  color: var(--color-marino);
+  color: var(--color-azul);
   font-size: var(--text-caption);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.16em;
@@ -106,7 +128,7 @@ const partes = computed(() => {
 }
 
 .page-header__accent {
-  color: var(--color-marino);
+  color: var(--color-azul);
   font-family: var(--fuente-titulo);
   font-style: italic;
   font-weight: inherit;
@@ -126,6 +148,18 @@ const partes = computed(() => {
   gap: var(--space-3);
 }
 
+.page-header__stats :deep(.stat-card) {
+  animation: aparecer-escala 240ms var(--ease-out) both;
+}
+
+.page-header__stats :deep(.stat-card:nth-child(2)) {
+  animation-delay: 50ms;
+}
+
+.page-header__stats :deep(.stat-card:nth-child(3)) {
+  animation-delay: 100ms;
+}
+
 @media (max-width: 768px) {
   .page-header__inner {
     width: min(100% - 24px, var(--page-max));
@@ -136,6 +170,13 @@ const partes = computed(() => {
 
   .page-header__title {
     font-size: var(--text-heading-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-header__text,
+  .page-header__stats :deep(.stat-card) {
+    animation: none;
   }
 }
 </style>

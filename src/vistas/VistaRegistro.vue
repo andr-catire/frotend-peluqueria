@@ -353,16 +353,15 @@ async function registrar() {
   background: var(--color-blanco);
   border-radius: 28px;
   border: 1px solid var(--color-borde-suave);
-  box-shadow:
-    0 24px 60px -12px rgba(0, 43, 73, 0.14),
-    0 12px 28px -6px rgba(0, 43, 73, 0.08);
+  box-shadow: var(--sombra-elevada);
   overflow: hidden;
+  animation: aparecer-escala 280ms var(--ease-out) both;
 }
 
 /* === PANEL DECORATIVO IZQUIERDO === */
 .reg-card__deco {
   position: relative;
-  background: var(--color-marino);
+  background: var(--gradiente-deco);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -381,7 +380,11 @@ async function registrar() {
   width: 240px;
   height: 240px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(26, 115, 232, 0.28) 0%, rgba(0, 43, 73, 0) 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-azul) 28%, transparent) 0%,
+    transparent 70%
+  );
 }
 
 .deco-shape--pill {
@@ -391,8 +394,12 @@ async function registrar() {
   height: 120px;
   border-radius: var(--radio-pill);
   transform: rotate(-25deg);
-  background: linear-gradient(135deg, rgba(26, 115, 232, 0.18), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-azul) 18%, transparent),
+    color-mix(in srgb, var(--color-deco-texto) 4%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--color-deco-texto) 8%, transparent);
 }
 
 .deco-shape--line {
@@ -400,7 +407,7 @@ async function registrar() {
   right: 15%;
   width: 80px;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-azul), transparent);
+  background: linear-gradient(90deg, transparent, var(--color-azul-claro), transparent);
 }
 
 .reg-card__deco-content {
@@ -415,7 +422,7 @@ async function registrar() {
   font-weight: var(--weight-semibold);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--color-azul);
+  color: var(--color-azul-claro);
   margin: 0 0 var(--space-3);
 }
 
@@ -424,18 +431,18 @@ async function registrar() {
   font-size: clamp(34px, 3.5vw, 48px);
   font-weight: var(--weight-regular);
   line-height: 1.05;
-  color: var(--color-blanco);
+  color: var(--color-deco-texto);
   margin: 0 0 var(--space-4);
 }
 
 .reg-deco__title em {
   font-style: italic;
-  color: var(--color-azul);
+  color: var(--color-azul-claro);
 }
 
 .reg-deco__sub {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--color-deco-texto-suave);
   line-height: 1.5;
   margin: 0 0 var(--space-6);
 }
@@ -454,12 +461,12 @@ async function registrar() {
   align-items: center;
   gap: var(--space-2);
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--color-deco-texto);
 }
 
 .perk-icon {
   font-size: 18px;
-  color: var(--color-azul);
+  color: var(--color-azul-claro);
   flex-shrink: 0;
 }
 
@@ -467,7 +474,7 @@ async function registrar() {
   margin-top: var(--space-6);
   width: 48px;
   height: 3px;
-  background: var(--color-azul);
+  background: var(--color-azul-claro);
   border-radius: var(--radio-pill);
 }
 
@@ -611,8 +618,8 @@ async function registrar() {
   display: inline-block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-top-color: #ffffff;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   margin-right: var(--space-2);
@@ -629,10 +636,10 @@ async function registrar() {
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  background: #fdf2f2;
-  border: 1px solid #f8b4b4;
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
   border-radius: var(--radio-sm);
-  color: #9b1c1c;
+  color: var(--color-error-texto);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -676,8 +683,8 @@ async function registrar() {
   height: 56px;
   place-items: center;
   border-radius: 50%;
-  background: #def7ec;
-  color: #03543f;
+  background: var(--color-exito-fondo);
+  color: var(--color-exito-texto);
   font-size: 28px;
 }
 

@@ -333,6 +333,30 @@ onMounted(cargarServicios);
   gap: var(--space-4);
 }
 
+.services-grid > * {
+  animation: aparecer-escala 280ms var(--ease-out) both;
+}
+
+.services-grid > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.services-grid > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.services-grid > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.services-grid > *:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.services-grid > *:nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
 .service-skeleton {
   min-height: 168px;
   border: var(--borde-suave);

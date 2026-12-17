@@ -1,20 +1,63 @@
 :root {
-  --color-fondo: #f9fafb;
+  color-scheme: light;
+
+  /* Superficies y texto (tema claro) */
+  --color-fondo: #f2f6fa;
   --color-blanco: #ffffff;
   --color-marino: #0d2b52;
   --color-marino-hover: #0c3662;
-  --color-azul: #0877be;
+  --color-azul: #0b6cab;
+  --color-azul-claro: #3d9fe0;
   --color-texto-suave: #4a5566;
   --color-superficie: #e8f1f7;
   --color-superficie-fuerte: #d7e8f2;
-  --color-borde-suave: #d8dde3;
+  --color-superficie-suave: #eef4f9;
+  --color-superficie-azul: #f0f9ff;
+  --color-borde-suave: #d8e0e9;
+  --color-borde-tenue: #eef2f6;
   --color-borde-medio: #b7c0cc;
+
+  /* Capas y paneles */
+  --color-velo: rgb(13 33 62 / 48%);
+  --color-deco-fondo: #0a2342;
+  --color-deco-fondo-2: #124273;
+  --color-deco-texto: #ffffff;
+  --color-deco-texto-suave: rgb(255 255 255 / 78%);
+  --color-exito-fondo: #dff5ea;
+  --color-exito-texto: #0b5d3b;
+  --color-error-fondo: #fff4f2;
+  --color-error-borde: #e5b7b0;
+  --color-error-texto: #8a1f1f;
+
+  /* Gradientes */
+  --gradiente-primario: linear-gradient(135deg, #0d2b52 0%, #124a80 100%);
+  --gradiente-primario-hover: linear-gradient(135deg, #0f3560 0%, #0e5b9c 100%);
+  --gradiente-banda: linear-gradient(135deg, #dfeef8 0%, #edf5fb 55%, #f8fbfe 100%);
+  --gradiente-deco: linear-gradient(145deg, var(--color-deco-fondo) 0%, var(--color-deco-fondo-2) 125%);
+
+  /* Paleta pastel de citas de la agenda */
+  --cita-1-bg: #fce7f3;
+  --cita-1-border: #f472b6;
+  --cita-1-text: #831843;
+  --cita-2-bg: #ffedd5;
+  --cita-2-border: #fb923c;
+  --cita-2-text: #7c2d12;
+  --cita-3-bg: #e0f2fe;
+  --cita-3-border: #38bdf8;
+  --cita-3-text: #0369a1;
+  --cita-4-bg: #f3e8ff;
+  --cita-4-border: #c084fc;
+  --cita-4-text: #581c87;
+  --cita-5-bg: #dcfce7;
+  --cita-5-border: #4ade80;
+  --cita-5-text: #14532d;
 
   --fuente-titulo: 'DM Serif Display', Georgia, serif;
   --fuente-texto: 'DM Sans Variable', 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
+  --weight-bold: 700;
 
   --text-caption: 12px;
   --text-body: 14px; /* panel */
@@ -29,8 +72,10 @@
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
   --space-24: 96px;
@@ -43,7 +88,11 @@
 
   --borde-suave: 1px solid var(--color-borde-suave);
   --borde-fuerte: 1.5px solid var(--color-marino);
-  --sombra-hero: 0 24px 48px rgb(13 43 82 / 10%);
+
+  --sombra-mini: 0 1px 3px rgb(0 0 0 / 5%);
+  --sombra-suave: 0 1px 2px rgb(13 43 82 / 5%), 0 8px 22px -12px rgb(13 43 82 / 18%);
+  --sombra-elevada: 0 24px 56px -16px rgb(13 43 82 / 22%);
+  --sombra-hero: 0 24px 48px rgb(13 43 82 / 12%);
 
   --page-max: 1200px;
   --sidebar-w: 240px;
@@ -51,6 +100,63 @@
   --topbar-h: 64px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --dur-fast: 120ms;
-  --dur-base: 180ms;
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+}
+
+/* Tema oscuro: se activa con data-theme="dark" en <html> desde el almacén de tema. */
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-fondo: #08111f;
+  --color-blanco: #0f1c2f;
+  --color-marino: #eaf1fb;
+  --color-marino-hover: #ffffff;
+  --color-azul: #6cb8f0;
+  --color-azul-claro: #93d1fb;
+  --color-texto-suave: #9fb2cb;
+  --color-superficie: #14253d;
+  --color-superficie-fuerte: #1c3352;
+  --color-superficie-suave: #122138;
+  --color-superficie-azul: #10233a;
+  --color-borde-suave: #243a58;
+  --color-borde-tenue: #1a2c44;
+  --color-borde-medio: #3d5a7d;
+
+  --color-velo: rgb(2 8 18 / 68%);
+  --color-deco-fondo: #061528;
+  --color-deco-fondo-2: #0d3158;
+  --color-deco-texto: #f4f8ff;
+  --color-deco-texto-suave: rgb(226 238 255 / 82%);
+  --color-exito-fondo: rgb(46 204 138 / 16%);
+  --color-exito-texto: #86e5b7;
+  --color-error-fondo: rgb(239 106 106 / 14%);
+  --color-error-borde: #82404a;
+  --color-error-texto: #ffb8b8;
+
+  --gradiente-primario: linear-gradient(135deg, #eef5fd 0%, #c6e0f8 100%);
+  --gradiente-primario-hover: linear-gradient(135deg, #ffffff 0%, #d8ecfc 100%);
+  --gradiente-banda: linear-gradient(135deg, #0b1829 0%, #0f2038 55%, #0b1626 100%);
+  --gradiente-deco: linear-gradient(145deg, var(--color-deco-fondo) 0%, var(--color-deco-fondo-2) 125%);
+
+  --cita-1-bg: #3b1e33;
+  --cita-1-border: #f472b6;
+  --cita-1-text: #ffd1e8;
+  --cita-2-bg: #3a2a1c;
+  --cita-2-border: #fb923c;
+  --cita-2-text: #ffe0c2;
+  --cita-3-bg: #162f47;
+  --cita-3-border: #38bdf8;
+  --cita-3-text: #c7e8ff;
+  --cita-4-bg: #2d2142;
+  --cita-4-border: #c084fc;
+  --cita-4-text: #ead6ff;
+  --cita-5-bg: #17352a;
+  --cita-5-border: #4ade80;
+  --cita-5-text: #c8f7d9;
+
+  --sombra-mini: 0 1px 3px rgb(0 0 0 / 35%);
+  --sombra-suave: 0 1px 2px rgb(0 0 0 / 28%), 0 10px 26px -12px rgb(0 0 0 / 45%);
+  --sombra-elevada: 0 26px 60px -18px rgb(0 0 0 / 62%);
+  --sombra-hero: 0 24px 48px rgb(0 0 0 / 42%);
 }

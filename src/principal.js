@@ -10,12 +10,17 @@ import AplicacionPeluqueria from './AplicacionPeluqueria.vue';
 import router from './enrutador/index.js';
 
 import { useAlmacenConfiguracion } from './almacenes/configuracion.js';
+import { useAlmacenTema } from './almacenes/tema.js';
 
 const app = createApp(AplicacionPeluqueria);
 const pinia = createPinia();
 
 app.use(pinia);
 app.use(router);
+
+// El tema se aplica antes de montar para que la primera pintura ya use la paleta correcta.
+useAlmacenTema(pinia);
+
 app.mount('#app');
 
 // Nombre, teléfono, horario y moneda del salón: se piden una sola vez para todas las vistas.

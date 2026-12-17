@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
+import BotonTema from '../componentes/BotonTema.vue';
 import { obtenerEstado } from '../servicios/servicioSalud.js';
 
 const health = ref(null);
@@ -37,7 +38,10 @@ onMounted(checkHealth);
         <span class="brand__mark" aria-hidden="true">P</span>
         <span>Peluquería</span>
       </RouterLink>
-      <span class="label">Diagnóstico</span>
+      <div class="health-topbar__acciones">
+        <span class="label">Diagnóstico</span>
+        <BotonTema />
+      </div>
     </header>
 
     <section class="container health-panel" aria-labelledby="health-title">
@@ -110,22 +114,37 @@ onMounted(checkHealth);
   text-decoration: none;
 }
 
+.health-topbar__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.health-topbar__acciones .label {
+  margin: 0;
+}
+
 .brand__mark {
   display: grid;
   width: 32px;
   aspect-ratio: 1;
   place-items: center;
-  border: var(--borde-suave);
   border-radius: var(--radio-pill);
-  background: var(--color-superficie);
-  color: var(--color-marino);
+  background: var(--gradiente-primario);
+  color: var(--color-blanco);
   font-family: var(--fuente-titulo);
   font-size: 20px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-8deg) scale(1.05);
 }
 
 .health-panel {
   flex: 1;
   padding-block: var(--space-16);
+  animation: aparecer 280ms var(--ease-out) both;
 }
 
 .section-label {
@@ -252,6 +271,12 @@ code {
   .health-actions {
     align-items: stretch;
     flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover .brand__mark {
+    transform: none;
   }
 }
 </style>

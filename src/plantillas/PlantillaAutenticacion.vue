@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+import BotonTema from '../componentes/BotonTema.vue';
 </script>
 
 <template>
@@ -9,6 +10,7 @@ import { RouterLink } from 'vue-router';
         <span class="brand__mark" aria-hidden="true">P</span>
         <span class="brand__name">Peluquería</span>
       </RouterLink>
+      <BotonTema />
     </header>
 
     <main class="auth-main">
@@ -33,6 +35,7 @@ import { RouterLink } from 'vue-router';
   display: flex;
   min-height: 64px;
   align-items: center;
+  justify-content: space-between;
   border-bottom: var(--borde-suave);
   flex-shrink: 0;
 }
@@ -58,13 +61,23 @@ import { RouterLink } from 'vue-router';
   width: 34px;
   height: 34px;
   place-items: center;
-  border: var(--borde-suave);
-  border-radius: var(--radio-sm);
-  background: var(--color-superficie);
-  color: var(--color-marino);
+  border-radius: var(--radio-pill);
+  background: var(--gradiente-primario);
+  color: var(--color-blanco);
   font-family: var(--fuente-titulo);
   font-size: 19px;
-  font-weight: var(--weight-bold);
+  font-weight: var(--weight-regular);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover .brand__mark {
+    transform: none;
+  }
 }
 
 .brand__name {

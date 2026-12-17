@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { Icon } from '@iconify/vue';
 import AvisoFlotante from '../componentes/AvisoFlotante.vue';
+import BotonTema from '../componentes/BotonTema.vue';
 import { useAlmacenAutenticacion } from '../almacenes/autenticacion.js';
 import { useAlmacenAvisos } from '../almacenes/avisos.js';
 import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
@@ -100,6 +101,7 @@ function cerrarSesion() {
         </nav>
 
         <div class="user">
+          <BotonTema />
           <RouterLink
             v-if="mostrarReservar"
             class="btn btn--primary btn--small user__reservar"
@@ -188,7 +190,9 @@ function cerrarSesion() {
   top: 0;
   z-index: 10;
   border-bottom: var(--borde-suave);
-  background: var(--color-blanco);
+  background: color-mix(in srgb, var(--color-blanco) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .topbar__inner {
@@ -216,12 +220,22 @@ function cerrarSesion() {
   width: 32px;
   aspect-ratio: 1;
   place-items: center;
-  border: var(--borde-suave);
   border-radius: var(--radio-pill);
-  background: var(--color-superficie);
-  color: var(--color-marino);
+  background: var(--gradiente-primario);
+  color: var(--color-blanco);
   font-family: var(--fuente-titulo);
   font-size: 20px;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover .brand__mark {
+    transform: none;
+  }
 }
 
 .nav {
@@ -240,6 +254,9 @@ function cerrarSesion() {
   font-size: var(--text-body-lg);
   font-weight: var(--weight-medium);
   text-decoration: none;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out);
 }
 
 .nav__link:hover,
@@ -275,7 +292,7 @@ function cerrarSesion() {
   place-items: center;
   border: var(--borde-suave);
   border-radius: var(--radio-pill);
-  background: var(--color-blanco);
+  background: var(--color-superficie);
   color: var(--color-marino);
   font-size: var(--text-body);
   font-weight: var(--weight-semibold);
@@ -370,6 +387,10 @@ function cerrarSesion() {
     white-space: nowrap;
   }
 
+  .user {
+    gap: var(--space-2);
+  }
+
   .user__meta {
     display: none;
   }
@@ -444,6 +465,12 @@ function cerrarSesion() {
     background: var(--color-superficie);
     color: var(--color-marino);
     font-weight: var(--weight-semibold);
+  }
+}
+
+@media (max-width: 480px) {
+  .brand__name {
+    display: none;
   }
 }
 
