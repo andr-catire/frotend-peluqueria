@@ -1,5 +1,9 @@
 import api from './api.js';
 
+// Versión fija de la URL de imagen: invalida copias viejas que el navegador hubiera guardado
+// con la caché anterior. El backend revalida con ETag para mostrar cualquier cambio al instante.
+const VERSION_IMAGEN = '2';
+
 function normalizarServicio(servicio, versionarImagen = false) {
   if (!servicio?.imagenUrl || /^(https?:|blob:|data:)/.test(servicio.imagenUrl)) {
     return servicio;
@@ -8,7 +12,8 @@ function normalizarServicio(servicio, versionarImagen = false) {
   const base = (api.defaults.baseURL || '').replace(/\/api\/?$/, '');
   const url = `${base}${servicio.imagenUrl}`;
   // Al modificar añadimos un parámetro de versión para que el navegador no muestre la imagen vieja.
-  return { ...servicio, imagenUrl: versionarImagen ? `${url}?t=${Date.now()}` : url };
+  const consulta = versionarImagen ? `?t=${Date.now()}` : `?v=${VERSION_IMAGEN}`;
+  return { ...servicio, imagenUrl: `${url}${consulta}` };
 }
 
 /** Lista los servicios activos. La usan el catálogo y la agenda. */
