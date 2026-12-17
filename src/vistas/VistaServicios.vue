@@ -92,7 +92,7 @@ onMounted(cargarServicios);
     </header>
 
     <div class="container page--tight">
-      <div class="servicios-controles">
+      <div v-revelar class="servicios-controles">
         <div class="field servicios-controles__busqueda">
           <label class="sr-only" for="buscar-servicios-input">Buscar servicio</label>
           <div class="servicios-busqueda-wrap">
@@ -108,7 +108,7 @@ onMounted(cargarServicios);
         </div>
       </div>
 
-      <p v-if="!cargando && !error" class="servicios-contador caption">
+      <p v-if="!cargando && !error" v-revelar class="servicios-contador caption">
         {{ serviciosFiltrados.length }}
         {{ serviciosFiltrados.length === 1 ? 'servicio disponible' : 'servicios disponibles' }}
       </p>
@@ -132,8 +132,9 @@ onMounted(cargarServicios);
 
       <div v-else-if="serviciosFiltrados.length > 0" class="servicios-grid">
         <TarjetaServicio
-          v-for="servicio in serviciosFiltrados"
+          v-for="(servicio, indice) in serviciosFiltrados"
           :key="servicio.id"
+          v-revelar="(indice % 3) * 60"
           :servicio="servicio"
           :precio="precioDe(servicio)"
         >
@@ -267,30 +268,6 @@ onMounted(cargarServicios);
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-6);
   margin-bottom: var(--space-12);
-}
-
-.servicios-grid > * {
-  animation: aparecer-escala 280ms var(--ease-out) both;
-}
-
-.servicios-grid > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-
-.servicios-grid > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-
-.servicios-grid > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-.servicios-grid > *:nth-child(5) {
-  animation-delay: 160ms;
-}
-
-.servicios-grid > *:nth-child(n + 6) {
-  animation-delay: 200ms;
 }
 
 .servicio-skeleton {

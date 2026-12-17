@@ -267,7 +267,7 @@ onMounted(cargarServicios);
         <!-- Columna Izquierda: Detalle del servicio seleccionado o catálogo rápido -->
         <aside class="agendar-lateral">
           <!-- Si hay servicio seleccionado -->
-          <div v-if="servicioSeleccionado" class="card servicio-ficha">
+          <div v-if="servicioSeleccionado" v-revelar class="card servicio-ficha">
             <div class="servicio-ficha__cabecera">
               <span class="label">Servicio seleccionado</span>
               <button class="btn-cambiar" type="button" @click="servicioSeleccionado = null">
@@ -300,7 +300,7 @@ onMounted(cargarServicios);
           </div>
 
           <!-- Si aún no ha seleccionado servicio -->
-          <div v-else class="card servicios-selector">
+          <div v-else v-revelar class="card servicios-selector">
             <h2 class="servicios-selector__titulo">Elige un servicio</h2>
             <p class="servicios-selector__sub">Selecciona el servicio que deseas realizarte:</p>
 
@@ -331,7 +331,7 @@ onMounted(cargarServicios);
 
         <!-- Columna Derecha: Selección de Fecha, Estilista y Hora -->
         <main class="agendar-principal">
-          <div v-if="!servicioSeleccionado" class="placeholder-pasos card">
+          <div v-if="!servicioSeleccionado" v-revelar class="placeholder-pasos card">
             <Icon icon="material-symbols-light:touch-app" class="placeholder-icono" />
             <h3>Selecciona un servicio para comenzar</h3>
             <p>Elige uno de los servicios disponibles a la izquierda para ver los estilistas y horarios.</p>
@@ -339,7 +339,7 @@ onMounted(cargarServicios);
 
           <div v-else class="pasos-card card">
             <!-- ── PASO 1: Selección de Fecha (Lunes a Sábado, máx 7 días) ── -->
-            <section class="paso-bloque">
+            <section v-revelar class="paso-bloque">
               <div class="paso-header">
                 <span class="paso-num">1</span>
                 <div>
@@ -365,7 +365,7 @@ onMounted(cargarServicios);
             </section>
 
             <!-- ── PASO 2: Selección de Estilista ── -->
-            <section class="paso-bloque">
+            <section v-revelar="40" class="paso-bloque">
               <div class="paso-header">
                 <span class="paso-num">2</span>
                 <div>
@@ -404,7 +404,7 @@ onMounted(cargarServicios);
             </section>
 
             <!-- ── PASO 3: Selección de Horario Disponible ── -->
-            <section v-if="estilistaSeleccionado" class="paso-bloque">
+            <section v-if="estilistaSeleccionado" v-revelar="80" class="paso-bloque">
               <div class="paso-header">
                 <span class="paso-num">3</span>
                 <div>

@@ -7,9 +7,7 @@ import EstadoVacio from '../componentes/EstadoVacio.vue';
 import ModalServicio from '../componentes/ModalServicio.vue';
 import DialogoConfirmacion from '../componentes/DialogoConfirmacion.vue';
 import { eliminar as eliminarServicio, listar } from '../servicios/servicioServicios.js';
-import { useAlmacenConfiguracion } from '../almacenes/configuracion.js';
-
-const config = useAlmacenConfiguracion();
+import { formatearPrecio } from '../recursos/formato.js';
 
 const servicios = ref([]);
 const cargando = ref(true);
@@ -43,28 +41,6 @@ const descripcionVacia = computed(() =>
     ? 'Prueba con otro nombre o limpia la búsqueda.'
     : 'Crea el primer servicio para que los clientes puedan agendarlo.'
 );
-
-function formatearPrecio(valor) {
-  const numero = Number(valor);
-
-  if (!Number.isFinite(numero)) return '—';
-
-  if (config.moneda) {
-    try {
-      return new Intl.NumberFormat('es-VE', {
-        style: 'currency',
-        currency: config.moneda,
-      }).format(numero);
-    } catch {
-      // Si la configuración trae una moneda inválida, se muestra el número sin símbolo.
-    }
-  }
-
-  return new Intl.NumberFormat('es-VE', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(numero);
-}
 
 async function cargarServicios() {
   cargando.value = true;
@@ -208,8 +184,9 @@ onMounted(cargarServicios);
 
       <div v-else-if="serviciosFiltrados.length" class="services-grid">
         <div
-          v-for="servicio in serviciosFiltrados"
+          v-for="(servicio, indice) in serviciosFiltrados"
           :key="servicio.id"
+          v-revelar="(indice % 3) * 60"
           class="servicio-admin"
         >
           <TarjetaServicio :servicio="servicio" :precio="formatearPrecio(servicio.precio)">
@@ -331,30 +308,6 @@ onMounted(cargarServicios);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-4);
-}
-
-.services-grid > * {
-  animation: aparecer-escala 280ms var(--ease-out) both;
-}
-
-.services-grid > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-
-.services-grid > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-
-.services-grid > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-.services-grid > *:nth-child(5) {
-  animation-delay: 160ms;
-}
-
-.services-grid > *:nth-child(n + 6) {
-  animation-delay: 200ms;
 }
 
 .service-skeleton {

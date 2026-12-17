@@ -197,6 +197,7 @@ onMounted(cargarCitas);
       <template v-else>
         <section
           v-if="proximas.length"
+          v-revelar
           class="visitas-grupo"
           aria-labelledby="titulo-citas-proximas"
         >
@@ -248,6 +249,7 @@ onMounted(cargarCitas);
 
         <section
           v-if="anteriores.length"
+          v-revelar
           class="visitas-grupo"
           aria-labelledby="titulo-citas-anteriores"
         >
@@ -342,26 +344,6 @@ onMounted(cargarCitas);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: var(--space-4);
-}
-
-.visitas-grid > * {
-  animation: aparecer-escala 280ms var(--ease-out) both;
-}
-
-.visitas-grid > *:nth-child(2) {
-  animation-delay: 40ms;
-}
-
-.visitas-grid > *:nth-child(3) {
-  animation-delay: 80ms;
-}
-
-.visitas-grid > *:nth-child(4) {
-  animation-delay: 120ms;
-}
-
-.visitas-grid > *:nth-child(n + 5) {
-  animation-delay: 160ms;
 }
 
 .cita-card {

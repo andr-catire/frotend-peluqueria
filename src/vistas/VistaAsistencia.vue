@@ -246,10 +246,10 @@ async function confirmarSalida() {
       </div>
 
       <template v-else-if="estado">
-        <p class="fecha">{{ fechaLegible }}</p>
+        <p v-revelar class="fecha">{{ fechaLegible }}</p>
 
         <div class="jornada">
-          <section class="card" aria-labelledby="entrada-titulo">
+          <section v-revelar class="card" aria-labelledby="entrada-titulo">
             <header class="card__header">
               <span class="card__icon" aria-hidden="true">
                 <Icon icon="material-symbols-light:schedule" />
@@ -289,7 +289,7 @@ async function confirmarSalida() {
             </p>
           </section>
 
-          <section class="card" aria-labelledby="salida-titulo">
+          <section v-revelar="60" class="card" aria-labelledby="salida-titulo">
             <header class="card__header">
               <span class="card__icon" aria-hidden="true">
                 <Icon icon="material-symbols-light:schedule" />

@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router';
 import PlantillaAutenticacion from './plantillas/PlantillaAutenticacion.vue';
 import PlantillaCliente from './plantillas/PlantillaCliente.vue';
 import PlantillaAdministracion from './plantillas/PlantillaAdministracion.vue';
+import PantallaCarga from './componentes/PantallaCarga.vue';
 
 const route = useRoute();
 const layout = computed(() => route.meta.layout ?? 'cliente');
@@ -18,6 +19,8 @@ const plantilla = computed(() => plantillas[layout.value] ?? null);
 </script>
 
 <template>
+  <PantallaCarga />
+
   <component :is="plantilla" v-if="plantilla">
     <RouterView v-slot="{ Component, route: rutaActual }">
       <Transition name="pagina" mode="out-in" appear>

@@ -469,6 +469,17 @@ button:disabled {
   }
 }
 
+/* Aparición/desaparición al hacer scroll (directiva v-revelar) */
+.revelar-oculto {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+/* Mientras se muestra la pantalla de bienvenida no se puede desplazar el fondo. */
+html.pantalla-carga-activa {
+  overflow: hidden;
+}
+
 /* Transición entre vistas (AplicacionPeluqueria) */
 .pagina-enter-active {
   transition:

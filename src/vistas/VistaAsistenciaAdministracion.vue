@@ -168,7 +168,7 @@ onMounted(() => {
     <div class="container page">
       <p v-if="mensajeHorario" class="success-message" role="status">{{ mensajeHorario }}</p>
 
-      <section class="horario" aria-labelledby="horario-titulo">
+      <section v-revelar class="horario" aria-labelledby="horario-titulo">
         <div class="horario__texto">
           <p class="label">Horario del negocio</p>
           <h2 id="horario-titulo" class="horario__titulo">Apertura y cierre</h2>
@@ -207,7 +207,7 @@ onMounted(() => {
         </button>
       </section>
 
-      <div class="toolbar">
+      <div v-revelar="40" class="toolbar">
         <div class="field toolbar__fecha">
           <label class="field__label" for="fecha-asistencia">Fecha</label>
           <input

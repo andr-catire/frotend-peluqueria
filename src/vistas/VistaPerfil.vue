@@ -146,7 +146,7 @@ async function guardarPassword() {
 
       <template v-else>
         <!-- Datos personales -->
-        <form class="perfil-card" novalidate @submit.prevent="guardarDatos">
+        <form v-revelar class="perfil-card" novalidate @submit.prevent="guardarDatos">
           <h2 class="perfil-card__titulo">Datos personales</h2>
 
           <div class="field">
@@ -221,7 +221,7 @@ async function guardarPassword() {
         </form>
 
         <!-- Cambio de contraseña -->
-        <form class="perfil-card" novalidate @submit.prevent="guardarPassword">
+        <form v-revelar="80" class="perfil-card" novalidate @submit.prevent="guardarPassword">
           <h2 class="perfil-card__titulo">Cambiar contraseña</h2>
 
           <div class="field">

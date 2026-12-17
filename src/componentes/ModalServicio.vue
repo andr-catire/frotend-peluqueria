@@ -380,14 +380,14 @@ async function guardar() {
     </div>
 
     <div class="field">
-      <label class="field__label" for="servicio-precio">Precio</label>
+      <label class="field__label" for="servicio-precio">Precio (USD)</label>
       <input
         id="servicio-precio"
         v-model="precio"
         class="input"
         type="text"
         inputmode="decimal"
-        placeholder="25,50"
+        placeholder="25.00"
         autocomplete="off"
         :aria-invalid="Boolean(errorPrecio)"
         :aria-describedby="errorPrecio
@@ -395,7 +395,7 @@ async function guardar() {
           : 'servicio-precio-ayuda'"
       />
       <p id="servicio-precio-ayuda" class="field__help">
-        Usa hasta 2 decimales. El pago se realiza en el local.
+        Precio en dólares (USD), hasta 2 decimales. El pago se realiza en el local.
       </p>
       <p v-if="errorPrecio" id="servicio-precio-error" class="field__error">
         {{ errorPrecio }}

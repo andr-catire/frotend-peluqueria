@@ -8,6 +8,7 @@ import './recursos/base.css';
 import './iconos.js';
 import AplicacionPeluqueria from './AplicacionPeluqueria.vue';
 import router from './enrutador/index.js';
+import { revelar } from './recursos/revelar.js';
 
 import { useAlmacenConfiguracion } from './almacenes/configuracion.js';
 import { useAlmacenTema } from './almacenes/tema.js';
@@ -17,6 +18,7 @@ const pinia = createPinia();
 
 app.use(pinia);
 app.use(router);
+app.directive('revelar', revelar);
 
 // El tema se aplica antes de montar para que la primera pintura ya use la paleta correcta.
 useAlmacenTema(pinia);

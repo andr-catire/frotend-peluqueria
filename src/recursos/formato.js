@@ -33,32 +33,22 @@ export function hoyEnCaracas() {
   return new Date(`${fechaHoyCaracas()}T00:00:00`);
 }
 
-export function formatearPrecio(valor, moneda = '') {
+/**
+ * Los precios de los servicios se muestran siempre en dólares estadounidenses
+ * con su signo `$` (decisión del equipo, dic 2026), sin depender de la moneda
+ * que devuelva la configuración.
+ */
+export function formatearPrecio(valor) {
   const numero = Number(valor);
 
   if (!Number.isFinite(numero)) return '—';
 
-  const numeroFormateado = new Intl.NumberFormat('es-VE', {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(numero);
-
-  if (moneda) {
-    // Códigos ISO (VES, USD) los resuelve Intl; un símbolo literal (Bs.) se antepone.
-    if (/^[A-Z]{3}$/.test(moneda)) {
-      try {
-        return new Intl.NumberFormat('es-VE', {
-          style: 'currency',
-          currency: moneda,
-        }).format(numero);
-      } catch {
-        // Si la moneda configurada no es válida, se usa el texto tal cual.
-      }
-    }
-    return `${moneda} ${numeroFormateado}`;
-  }
-
-  return numeroFormateado;
 }
 
 export function formatearDuracion(minutos) {

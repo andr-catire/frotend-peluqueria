@@ -246,7 +246,7 @@ onMounted(() => {
       </div>
 
       <template v-if="seccionActiva === 'resumen'">
-        <div class="period-bar">
+        <div v-revelar class="period-bar">
           <div class="period-pills" role="group" aria-label="Filtrar por periodo">
             <button
               v-for="item in PERIODOS"
@@ -343,7 +343,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <div class="kpi-grid">
+        <div v-revelar="40" class="kpi-grid">
           <TarjetaCifra
             :value="formatearMoneda(resumen?.totalGenerado ?? 0)"
             label="Total generado en el periodo"
@@ -362,7 +362,7 @@ onMounted(() => {
         </div>
 
         <template v-else>
-          <section v-if="!cargandoResumen && serviciosResumen.length" class="chart-card">
+          <section v-if="!cargandoResumen && serviciosResumen.length" v-revelar="80" class="chart-card">
             <div class="chart-card__header">
               <div>
                 <h2 class="chart-card__title">Rendimiento por servicio</h2>
@@ -441,7 +441,7 @@ onMounted(() => {
       </template>
 
       <template v-else>
-        <div class="verify-header">
+        <div v-revelar class="verify-header">
           <p class="verify-header__desc">
             Aquí aparecen automáticamente las citas cuyo horario de fin ya pasó para confirmar si
             se realizaron o si el cliente no asistió.

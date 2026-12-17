@@ -151,7 +151,7 @@ function serviciosDe(empleado) {
     </EncabezadoPagina>
 
     <div class="container page">
-      <div class="toolbar">
+      <div v-revelar class="toolbar">
         <div class="toolbar__messages">
           <p v-if="mensajeExito" class="success-message" role="status">{{ mensajeExito }}</p>
           <p v-if="avisoServicios" class="notice-message" role="status">{{ avisoServicios }}</p>
